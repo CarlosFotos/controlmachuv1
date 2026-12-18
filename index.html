@@ -227,8 +227,19 @@
     const ROUND_COLORS = ['#ffd700', '#00e676', '#00f0ff', '#c084fc', '#ff6b6b'];
 
     const channel = new BroadcastChannel('dance_battle_sync');
-    let raffleTimeout = null, activeTournamentId = Number(localStorage.getItem('db_active_tourney') || 1);
+    let raffleTimeout = null;
+    let activeTournamentId = Number(localStorage.getItem('db_active_tourney') || 1);
+    let lastRemoteTs = 0;
     const uid = () => 'id_' + Math.random().toString(36).slice(2, 9);
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
 
     function makeDefaultState(id) {
       return {
@@ -244,7 +255,26 @@
         raffle: { running: false, endsAt: null },
         winner: { name: '—' }, winnerTitle: 'CAMPEÓN GANADOR ABSOLUTO',
         bgOpacity: 0.3, backdropOpacity: 0.92, logoOpacity: 0.14,
-        screen: { exactMode: false, w: 1280, h: 720 }, fx: { id: 0, type: '' }
+        screen: { exactMode: false, w: 1280, h: 720 }, fx: { id: 0, type: '' },
+        updatedAt: 0
+      };
+    }
+
+    function normalizeRemoteState(data, fallbackId) {
+      if (!data || typeof data !== 'object') return null;
+      const base = makeDefaultState(fallbackId);
+      return {
+        ...base,
+        ...data,
+        tournamentId: fallbackId,
+        participants: Array.isArray(data.participants) ? data.participants : base.participants,
+        judges: Array.isArray(data.judges) ? data.judges : base.judges,
+        bracket: Array.isArray(data.bracket) ? data.bracket : [],
+        timer: { ...base.timer, ...(data.timer || {}) },
+        raffle: { ...base.raffle, ...(data.raffle || {}) },
+        winner: { ...base.winner, ...(data.winner || {}) },
+        screen: { ...base.screen, ...(data.screen || {}) },
+        fx: { ...base.fx, ...(data.fx || {}) }
       };
     }
 
@@ -259,10 +289,44 @@
       localStorage.setItem('dance_battle_tournaments_v2', JSON.stringify(tournaments));
       localStorage.setItem('db_active_tourney', String(activeTournamentId));
     }
-    function switchTournament(id) {
-      tournaments[activeTournamentId] = state; activeTournamentId = id;
+
+    async function pullFromFirebase(force = false) {
+      const fb = (localStorage.getItem('db_fb_url') || DEFAULT_FIREBASE_URL).replace(/\/$/, '');
+      const sala = localStorage.getItem('db_fb_sala') || DEFAULT_ROOM;
+      if (!fb) return;
+      const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      if (typing && !force) return;
+
+      try {
+        const tUrl = `${fb}/rooms/${sala}_tournaments/${activeTournamentId}.json`;
+        let res = await fetch(tUrl);
+        let data = res.ok ? await res.json() : null;
+        if (!data) {
+          const rUrl = `${fb}/rooms/${sala}.json`;
+          res = await fetch(rUrl);
+          data = res.ok ? await res.json() : null;
+        }
+        if (!data) return;
+        const remoteTs = Number(data.updatedAt || 0);
+        if (!force && remoteTs && remoteTs <= lastRemoteTs) return;
+        lastRemoteTs = Math.max(lastRemoteTs, remoteTs || Date.now());
+        const merged = normalizeRemoteState(data, activeTournamentId);
+        if (!merged) return;
+        state = merged;
+        tournaments[activeTournamentId] = state;
+        localStorage.setItem('dance_battle_tournaments_v2', JSON.stringify(tournaments));
+        localStorage.setItem('dance_battle_state', JSON.stringify(state));
+        renderControl();
+      } catch (e) {}
+    }
+
+    async function switchTournament(id) {
+      tournaments[activeTournamentId] = state;
+      activeTournamentId = id;
       state = tournaments[id] || makeDefaultState(id);
-      saveAllTournaments(); sync();
+      saveAllTournaments();
+      renderControl();
+      await pullFromFirebase(true);
     }
 
     function getPin() { return localStorage.getItem('db_pin') || '2026'; }
@@ -272,11 +336,13 @@
     function saveFirebase() {
       localStorage.setItem('db_fb_url', document.getElementById('cfg-fb').value.trim());
       localStorage.setItem('db_fb_sala', document.getElementById('cfg-sala').value.trim() || DEFAULT_ROOM);
-      sync(); alert('Base de datos vinculada');
+      pullFromFirebase(true).then(() => alert('Base de datos vinculada y sincronizada'));
     }
     function tab(id, btn) { document.querySelectorAll('.panel').forEach(p => p.classList.remove('active')); document.querySelectorAll('.nav-grid button').forEach(b => b.classList.remove('active')); document.getElementById('tab-' + id).classList.add('active'); btn.classList.add('active'); }
 
     function sync() {
+      state.updatedAt = Date.now();
+      lastRemoteTs = state.updatedAt;
       saveAllTournaments();
       localStorage.setItem('dance_battle_state', JSON.stringify(state));
       channel.postMessage(state);
@@ -419,13 +485,18 @@
       const i1 = state.participants.findIndex(p => p.name === p1), i2 = state.participants.findIndex(p => p.name === p2);
       if (i1 >= 0) state.p1Index = i1; if (i2 >= 0) state.p2Index = i2; state.scene = 'vs'; fx('bolt'); sync();
     }
+    function sendMatchToVS(ri, mi) {
+      const m = state.bracket[ri]?.matches[mi];
+      if (!m) return;
+      sendToVS(m.p1, m.p2);
+    }
     function showWinnerScreen() { state.scene = 'winner'; fx('impact'); sync(); }
     function setExact(en) { state.screen = { exactMode: en, w: +document.getElementById('cfg-w').value || 1280, h: +document.getElementById('cfg-h').value || 720 }; sync(); }
 
     function renderPersonList(group, elId) {
       document.getElementById(elId).innerHTML = state[group].map((p, i) => `
         <div class="person-row">
-          <input value="${p.name}" onchange="state.${group}[${i}].name=this.value;sync();" />
+          <input value="${escapeHtml(p.name)}" onchange="state.${group}[${i}].name=this.value;sync();" />
           <button class="icon-btn btn-red" onclick="removePerson('${group}',${i})">🗑️</button>
         </div>
       `).join('');
@@ -463,17 +534,22 @@
 
       document.getElementById('bracket-list').innerHTML = (state.bracket || []).map((r, ri) => {
         const isFinal = ri === state.bracket.length - 1, rc = ROUND_COLORS[ri % ROUND_COLORS.length];
-        return `<div class="round-block" style="--rc:${rc}"><div class="round-title">${r.name}</div>
+        return `<div class="round-block" style="--rc:${rc}"><div class="round-title">${escapeHtml(r.name)}</div>
           ${r.matches.map((m, mi) => `<div class="match-card">
-            <div class="slot-row ${m.winner===0?'done-win':m.winner===1?'done-lose':''}"><input value="${m.p1}" onchange="state.bracket[${ri}].matches[${mi}].p1=this.value;sync();" /><button class="btn-ok" onclick="pickBracketWinner(${ri},${mi},0)">✓</button><button class="btn-cancel" onclick="cancelBracketWinner(${ri},${mi})">✕</button></div>
-            <div class="slot-row ${m.winner===1?'done-win':m.winner===0?'done-lose':''}"><input value="${m.p2}" onchange="state.bracket[${ri}].matches[${mi}].p2=this.value;sync();" /><button class="btn-ok" onclick="pickBracketWinner(${ri},${mi},1)">✓</button><button class="btn-cancel" onclick="cancelBracketWinner(${ri},${mi})">✕</button></div>
-            <div class="grid2" style="margin-top:6px"><button class="act btn-blue" onclick="sendToVS('${m.p1}','${m.p2}')">A Versus</button>${isFinal ? `<button class="act btn-gold" onclick="showWinnerScreen()">Ver Winner</button>` : ''}</div>
+            <div class="slot-row ${m.winner===0?'done-win':m.winner===1?'done-lose':''}"><input value="${escapeHtml(m.p1)}" onchange="state.bracket[${ri}].matches[${mi}].p1=this.value;sync();" /><button class="btn-ok" onclick="pickBracketWinner(${ri},${mi},0)">✓</button><button class="btn-cancel" onclick="cancelBracketWinner(${ri},${mi})">✕</button></div>
+            <div class="slot-row ${m.winner===1?'done-win':m.winner===0?'done-lose':''}"><input value="${escapeHtml(m.p2)}" onchange="state.bracket[${ri}].matches[${mi}].p2=this.value;sync();" /><button class="btn-ok" onclick="pickBracketWinner(${ri},${mi},1)">✓</button><button class="btn-cancel" onclick="cancelBracketWinner(${ri},${mi})">✕</button></div>
+            <div class="grid2" style="margin-top:6px"><button class="act btn-blue" onclick="sendMatchToVS(${ri},${mi})">A Versus</button>${isFinal ? `<button class="act btn-gold" onclick="showWinnerScreen()">Ver Winner</button>` : ''}</div>
           </div>`).join('')}
         </div>`;
       }).join('');
     }
+
     setInterval(updateTimerReadouts, 300);
-    renderControl(); sync();
+    setInterval(() => { pullFromFirebase(false); }, 2500);
+    renderControl();
+    pullFromFirebase(true).then(() => {
+      if (!lastRemoteTs) sync();
+    });
   </script>
 </body>
 </html>
