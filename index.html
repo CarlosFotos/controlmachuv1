@@ -187,7 +187,6 @@
 <body>
   <div class="panel-shell">
 
-    <!-- TODO EL BLOQUE SUPERIOR FIJO AL DESPLAZAR -->
     <div class="sticky-top-shell">
       <div class="top-box">
         <div class="top-head">
@@ -271,7 +270,6 @@
 
     <!-- TAB LLAVES -->
     <div id="tab-bracket" class="panel">
-      <!-- 1 vs 1 -->
       <div id="bracket-1v1-wrap" style="display:flex;flex-direction:column;gap:10px;">
         <div class="card">
           <button class="act btn-gold" onclick="runRaffle()">🎲 Sortear 1 vs 1 (5s → Llaves)</button>
@@ -280,7 +278,6 @@
         </div>
       </div>
 
-      <!-- Modo Parejas -->
       <div id="bracket-parejas-wrap" style="display:none;flex-direction:column;gap:10px;">
         <div class="card">
           <div class="card-title-pink">Llaves — Modo Parejas</div>
@@ -403,7 +400,30 @@
     let activeTournamentId = String(localStorage.getItem('db_active_tourney') || '1');
     let lastRemoteTs = 0;
 
-    // Selección local de Ronda y Duelo en la vista de Llaves
+    // Sincronización de reloj contra servidor Firebase (elimina desfases entre celular y laptop)
+    let serverOffset = 0;
+    const serverNow = () => Date.now() + serverOffset;
+
+    async function syncServerClock() {
+      const fb = (localStorage.getItem('db_fb_url') || DEFAULT_FIREBASE_URL).replace(/\/$/, '');
+      if (!fb) return;
+      try {
+        const t0 = Date.now();
+        const res = await fetch(`${fb}/rooms/_clock.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ '.sv': 'timestamp' })
+        });
+        const t1 = Date.now();
+        if (!res.ok) return;
+        const srv = await res.json();
+        if (typeof srv === 'number' && srv > 1e12) {
+          const rtt = t1 - t0;
+          serverOffset = Math.round(srv - (t0 + rtt / 2));
+        }
+      } catch (e) {}
+    }
+
     let selParejasRound = null;
     let selParejasDuel = 0;
     let sel1v1Round = null;
@@ -579,7 +599,7 @@
         if (!data) return;
         const remoteTs = Number(data.updatedAt || 0);
         if (!force && remoteTs && remoteTs <= lastRemoteTs) return;
-        lastRemoteTs = Math.max(lastRemoteTs, remoteTs || Date.now());
+        lastRemoteTs = Math.max(lastRemoteTs, remoteTs || serverNow());
         const merged = normalizeRemoteState(data, activeTournamentId);
         if (!merged) return;
         state = merged;
@@ -658,6 +678,7 @@
     function saveFirebase() {
       localStorage.setItem('db_fb_url', document.getElementById('cfg-fb').value.trim());
       localStorage.setItem('db_fb_sala', document.getElementById('cfg-sala').value.trim() || 'batalla-principal');
+      syncServerClock();
       pullTournamentsIndexFromFirebase();
       pullFromFirebase(true).then(() => alert('Base de datos vinculada y sincronizada'));
     }
@@ -672,7 +693,7 @@
     }
 
     function sync() {
-      state.updatedAt = Date.now();
+      state.updatedAt = serverNow();
       lastRemoteTs = state.updatedAt;
       saveAllTournaments();
       localStorage.setItem('dance_battle_state', JSON.stringify(state));
@@ -687,7 +708,7 @@
     }
 
     function setScene(s) { state.scene = s; sync(); }
-    function fx(type) { state.fx = { id: Date.now(), type }; sync(); }
+    function fx(type) { state.fx = { id: serverNow(), type }; sync(); }
 
     /* ==================== PERSONAS + PROPAGACIÓN DE RENOMBRADO ==================== */
     function sameName(a, b) {
@@ -823,7 +844,7 @@
       state.scene = 'winner'; fx('impact'); sync();
     }
 
-    /* ==================== RELOJ ==================== */
+    /* ==================== RELOJ (SINCRONIZADO CON SERVIDOR) ==================== */
     function getActiveTimerRef() { return state.mode === 'salsa' ? state.salsa.timer : state.timer; }
     function setActiveTimerRef(t) { if (state.mode === 'salsa') state.salsa.timer = t; else state.timer = t; }
     function resolveEffectiveTimer(t) {
@@ -832,7 +853,7 @@
       let turn = t.turn || 1;
       let sec = t.remaining ?? dur;
       if (t.running && t.endAt) {
-        let diff = Math.ceil((t.endAt - Date.now()) / 1000);
+        let diff = Math.ceil((t.endAt - serverNow()) / 1000);
         while (diff <= 0 && turn < turns) { turn++; diff += dur; }
         sec = Math.max(0, diff);
       }
@@ -843,7 +864,7 @@
       const defDur = state.mode === 'salsa' ? 40 : 60;
       const dur = Math.max(5, +document.getElementById('t-dur').value || defDur);
       const turns = Math.max(1, +document.getElementById('t-turns').value || 4);
-      setActiveTimerRef({ duration: dur, remaining: dur, turn: 1, totalTurns: turns, running: true, endAt: Date.now() + dur * 1000 });
+      setActiveTimerRef({ duration: dur, remaining: dur, turn: 1, totalTurns: turns, running: true, endAt: serverNow() + dur * 1000 });
       state.scene = 'vs'; sync();
     }
     function pauseTimer() {
@@ -858,7 +879,7 @@
       const dur = Math.max(5, +document.getElementById('t-dur').value || t.duration || defDur);
       const turns = Math.max(1, +document.getElementById('t-turns').value || t.totalTurns || 4);
       const rem = (t.remaining && t.remaining > 0) ? t.remaining : dur;
-      setActiveTimerRef({ ...t, duration: dur, totalTurns: turns, remaining: rem, running: true, endAt: Date.now() + rem * 1000 });
+      setActiveTimerRef({ ...t, duration: dur, totalTurns: turns, remaining: rem, running: true, endAt: serverNow() + rem * 1000 });
       state.scene = 'vs'; sync();
     }
     function nextTurn() {
@@ -868,7 +889,7 @@
       const turns = Math.max(1, +document.getElementById('t-turns').value || t.totalTurns || 4);
       const { turn: curTurn } = resolveEffectiveTimer(t);
       if (curTurn < turns) {
-        setActiveTimerRef({ duration: dur, remaining: dur, turn: curTurn + 1, totalTurns: turns, running: true, endAt: Date.now() + dur * 1000 });
+        setActiveTimerRef({ duration: dur, remaining: dur, turn: curTurn + 1, totalTurns: turns, running: true, endAt: serverNow() + dur * 1000 });
       } else {
         setActiveTimerRef({ duration: dur, remaining: 0, turn: turns, totalTurns: turns, running: false, endAt: null });
       }
@@ -890,7 +911,7 @@
       if (state.participants.length < 2) return alert('Agrega al menos 2 participantes');
       clearTimeout(raffleTimeout);
       state.scene = 'raffle';
-      state.raffle = { running: true, endsAt: Date.now() + 5000, mode: '1v1' };
+      state.raffle = { running: true, endsAt: serverNow() + 5000, mode: '1v1' };
       sync();
       raffleTimeout = setTimeout(() => {
         const pool = [...state.participants].sort(() => Math.random() - 0.5).map(p => p.name);
@@ -906,7 +927,7 @@
         state.bracket = rounds;
         sel1v1Round = 0; sel1v1Duel = 0;
         state.raffle = { running: false, endsAt: null }; state.scene = 'bracket'; fx('impact'); sync();
-      }, 5000);
+      }, 5450);
     }
 
     function clearPropagatedSlot(ri, mi) {
@@ -1025,7 +1046,7 @@
       clearTimeout(raffleTimeout);
       state.scene = 'raffle';
       state.raffle = {
-        running: true, endsAt: Date.now() + 5000, mode: 'salsa',
+        running: true, endsAt: serverNow() + 5000, mode: 'salsa',
         roundName: `SORTEO ${roundName.toUpperCase()}`,
         leadersPool: lPool, followersPool: fPool
       };
@@ -1053,7 +1074,7 @@
         state.scene = 'bracket';
         fx('impact');
         sync();
-      }, 5000);
+      }, 5450);
     }
 
     function pickParejasWinner(ri, mi, role, side) {
@@ -1318,7 +1339,6 @@
           </div>`;
       }
 
-      // Bloque separado con estado general de la última ronda y siguiente sorteo
       const lastRound = pRounds[pRounds.length - 1];
       const { advLeaders, advFollowers, pending } = getParejasRoundAdvancers(lastRound);
       let actionHtml = '';
@@ -1419,7 +1439,9 @@
       renderBracketParejasUI();
     }
 
-    setInterval(updateTimerReadouts, 300);
+    syncServerClock();
+    setInterval(syncServerClock, 45000);
+    setInterval(updateTimerReadouts, 200);
     setInterval(() => { pullFromFirebase(false); }, 2500);
     renderControl();
     pullTournamentsIndexFromFirebase();
