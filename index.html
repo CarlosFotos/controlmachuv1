@@ -476,6 +476,26 @@
       </div>
 
       <div class="card">
+        <div class="card-title-gold">Vista de Llaves en Display</div>
+        <div class="rep-count-bar" style="margin-bottom:8px;">
+          <span style="font-size:.76rem;font-weight:800;color:rgba(255,255,255,0.86);">Tamaño de letras y fotos</span>
+          <div class="rep-count-btns" style="gap:6px;">
+            <button class="btn-dark" style="width:36px;height:36px;" onclick="changeBracketScale(-0.1)" title="Achicar">−</button>
+            <span class="rep-count-num" id="bview-scale-val" style="min-width:46px;font-size:.98rem;">100%</span>
+            <button class="btn-blue" style="width:36px;height:36px;" onclick="changeBracketScale(0.1)" title="Agrandar">+</button>
+            <button class="btn-dark" style="width:auto;height:36px;padding:0 9px;font-size:.72rem;" onclick="setBracketScale(1)" title="Restablecer a 100%">↺</button>
+          </div>
+        </div>
+        <label class="fl">Modo de visualización en Llaves</label>
+        <div class="pos-order-grid">
+          <button class="btn-seg active-gold" id="bview-mode-both" onclick="setBracketViewMode('both')">Foto y Nombre</button>
+          <button class="btn-seg" id="bview-mode-photo" onclick="setBracketViewMode('photo')">Solo Fotos</button>
+          <button class="btn-seg" id="bview-mode-name" onclick="setBracketViewMode('name')">Solo Nombres</button>
+        </div>
+        <div class="hint">Solo afecta la vista de <b>Llaves</b> en el Display (1 vs 1 y Parejas). Se aplica en vivo.</div>
+      </div>
+
+      <div class="card">
         <div class="card-title-cyan">Pantalla Completa y Tamaño LED (px)</div>
         <button class="act btn-dark" style="margin-bottom:8px" onclick="toggleFullscreen()">⛶ Pantalla Completa (F11)</button>
         <div class="grid2"><input id="cfg-w" type="number" value="1280" /><input id="cfg-h" type="number" value="720" /></div>
@@ -622,6 +642,7 @@
         raffle: { running:false, endsAt:null }, winner: { name:'—' }, winnerTitle:'CAMPEÓN GANADOR ABSOLUTO',
         bgOpacity:0.3, backdropOpacity:0.92, logoOpacity:0.14,
         screen: { exactMode:false, w:1280, h:720 }, fx: { id:0, type:'' },
+        bracketView: { scale:1, mode:'both' },
         salsa: makeDefaultParejas(crossRule), updatedAt: 0
       };
     }
@@ -684,6 +705,10 @@
         winner: { ...base.winner, ...(data.winner || {}) },
         screen: { ...base.screen, ...(data.screen || {}) },
         fx: { ...base.fx, ...(data.fx || {}) },
+        bracketView: {
+          scale: Math.round(Math.min(1.6, Math.max(0.5, Number(data.bracketView?.scale) || 1)) * 100) / 100,
+          mode: ['photo','name','both'].includes(data.bracketView?.mode) ? data.bracketView.mode : 'both'
+        },
         salsa: {
           ...bs, ...ds,
           crossRule: ds.crossRule === 'L2F1' ? 'L2F1' : 'L1F2',
@@ -783,6 +808,24 @@
 
     function setActiveTournamentMode(m) { state.mode = m === 'salsa' ? 'salsa' : '1v1'; syncCurrentMatchRef(true); sync(); }
     function setActiveCrossRule(rule) { state.salsa.crossRule = rule === 'L2F1' ? 'L2F1' : 'L1F2'; sync(); }
+    function ensureBracketView() {
+      if (!state.bracketView || typeof state.bracketView !== 'object') state.bracketView = { scale:1, mode:'both' };
+      return state.bracketView;
+    }
+    function setBracketScale(val) {
+      const bv = ensureBracketView();
+      bv.scale = Math.round(Math.min(1.6, Math.max(0.5, Number(val) || 1)) * 100) / 100;
+      sync();
+    }
+    function changeBracketScale(delta) {
+      const bv = ensureBracketView();
+      setBracketScale((Number(bv.scale) || 1) + delta);
+    }
+    function setBracketViewMode(mode) {
+      const bv = ensureBracketView();
+      bv.mode = ['photo','name','both'].includes(mode) ? mode : 'both';
+      sync();
+    }
     function toggleSavedTournamentRule(id) {
       const key = String(id), t = tournaments[key];
       if (!t || !t.salsa) return;
@@ -1762,6 +1805,16 @@
       document.getElementById('cfg-bd-op').value = bdOp; document.getElementById('bd-op-val').textContent = Math.round(bdOp * 100) + '%';
       if (document.activeElement?.id !== 'cfg-fb') document.getElementById('cfg-fb').value = localStorage.getItem('db_fb_url') || DEFAULT_FIREBASE_URL;
       if (document.activeElement?.id !== 'cfg-sala') document.getElementById('cfg-sala').value = getSala();
+
+      const bv = state.bracketView || { scale:1, mode:'both' };
+      const bvScale = Math.round(Math.min(1.6, Math.max(0.5, Number(bv.scale) || 1)) * 100);
+      const bvMode = ['photo','name','both'].includes(bv.mode) ? bv.mode : 'both';
+      const bvValEl = document.getElementById('bview-scale-val');
+      if (bvValEl) bvValEl.textContent = `${bvScale}%`;
+      const bvBoth = document.getElementById('bview-mode-both'), bvPhoto = document.getElementById('bview-mode-photo'), bvName = document.getElementById('bview-mode-name');
+      if (bvBoth) bvBoth.className = 'btn-seg ' + (bvMode === 'both' ? 'active-gold' : '');
+      if (bvPhoto) bvPhoto.className = 'btn-seg ' + (bvMode === 'photo' ? 'active-gold' : '');
+      if (bvName) bvName.className = 'btn-seg ' + (bvMode === 'name' ? 'active-gold' : '');
 
       renderCrownButtons();
       renderBracket1v1UI(); renderBracketParejasUI(); renderRepechajeUI();
