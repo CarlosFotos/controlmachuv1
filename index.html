@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
-  <title>Control Móvil — Batalla de Baile v2</title>
+  <title>Control Móvil — Batalla de Baile</title>
   <meta name="theme-color" content="#070b14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -17,139 +17,153 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root { --bg:#070b14; --card:#0e1424; --input:#141c30; --line:rgba(255,255,255,0.12); --blue:#00f0ff; --red:#ff3b6b; --pink:#ff4fa3; --gold:#f5d020; --ok:#00e676; }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: #fff; font-family: 'Montserrat', system-ui, sans-serif; padding: 8px; padding-bottom: 52px; overflow-x: hidden; }
-    .panel-shell { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
-
-    .sticky-top-shell {
-      position: sticky; top: 0; z-index: 40;
-      display: flex; flex-direction: column; gap: 6px;
-      background: rgba(7, 11, 20, 0.97);
-      padding-bottom: 4px;
-      backdrop-filter: blur(10px);
-    }
-    .top-box { background: rgba(14,20,36,0.98); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
-    .top-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-    .brand { display: flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
-    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-    .head-right { display: flex; align-items: center; gap: 5px; }
-    .mode-pill-top { padding: 3px 8px; border-radius: 999px; font-size: .62rem; font-weight: 900; text-transform: uppercase; }
-    .mode-pill-top.m1v1 { background: rgba(0,240,255,0.16); color: var(--blue); border: 1px solid rgba(0,240,255,0.45); }
-    .mode-pill-top.mparejas { background: rgba(255,79,163,0.16); color: var(--pink); border: 1px solid rgba(255,79,163,0.45); }
-    .turn-pill { padding: 3px 8px; border-radius: 999px; font-size: .62rem; font-weight: 900; color: var(--gold); border: 1px solid rgba(245,208,32,0.45); background: rgba(245,208,32,0.1); }
-    .fs-btn { height: 26px; padding: 0 7px; border-radius: 7px; border: 1px solid var(--line); background: var(--input); color: #fff; font-family: inherit; font-size: .72rem; font-weight: 900; cursor: pointer; }
-    .fs-btn.on { border-color: var(--blue); color: var(--blue); }
-
-    .scene-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-    .scene-bar button { padding: 7px 1px; border-radius: 8px; border: 1px solid var(--line); background: #172138; color: #fff; font-size: .58rem; font-weight: 800; cursor: pointer; }
-    .scene-bar button.active { background: var(--blue); color: #03131d; border-color: var(--blue); }
-    .fx-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 5px; }
-    .fx-bar button { padding: 5px 2px; border-radius: 7px; font-size: .6rem; font-weight: 800; cursor: pointer; background: transparent; }
-    .fx-rayo { color: var(--blue); border: 1px solid rgba(0,240,255,0.55); }
-    .fx-flash { color: var(--gold); border: 1px solid rgba(245,208,32,0.55); }
-    .fx-shake { color: var(--red); border: 1px solid rgba(255,59,107,0.55); }
-    .fx-impact { color: var(--ok); border: 1px solid rgba(0,230,118,0.55); }
-
-    .nav-shell { background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 6px 5px 5px; }
-    .nav-section-title { font-size: .58rem; font-weight: 900; color: rgba(255,255,255,0.55); letter-spacing: .12em; text-transform: uppercase; text-align: center; margin-bottom: 4px; }
-    .nav-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
-    .nav-grid button { padding: 8px 1px; border-radius: 8px; border: none; background: transparent; color: #cbd5e1; font-size: .52rem; font-weight: 900; cursor: pointer; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .nav-grid button.active { background: var(--gold); color: #191200; }
-
-    .panel { display: none; flex-direction: column; gap: 10px; }
-    .panel.active { display: flex; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 15px; padding: 12px; }
-    .card-title-cyan { font-size: .9rem; font-weight: 900; color: var(--blue); text-transform: uppercase; margin-bottom: 8px; }
-    .card-title-pink { font-size: .9rem; font-weight: 900; color: var(--pink); text-transform: uppercase; margin-bottom: 8px; }
-    .card-title-gold { font-size: .9rem; font-weight: 900; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
-    .card-title-sm { font-size: .7rem; font-weight: 800; color: rgba(255,255,255,0.65); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
-
-    .arena-mini { background: #080c17; border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .side-col { flex: 1; min-width: 0; }
-    .side-col.right { text-align: right; }
-    .side-name { font-size: .82rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .side-sub { font-size: .64rem; font-weight: 700; color: rgba(255,255,255,0.68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-    .mid-sec { text-align: center; padding: 0 6px; flex-shrink: 0; }
-    .mid-sec .big { font-size: 1.45rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
-    .mid-sec .lbl { font-size: .6rem; font-weight: 800; color: rgba(255,255,255,0.55); margin-top: 2px; }
-    .parejas-turn-strip { margin-top: 7px; padding: 6px 9px; border-radius: 9px; background: rgba(245,208,32,0.12); border: 1px solid rgba(245,208,32,0.35); font-size: .68rem; font-weight: 800; color: var(--gold); text-align: center; }
-
-    label.fl { display: block; font-size: .64rem; font-weight: 800; color: rgba(255,255,255,0.65); text-transform: uppercase; margin-bottom: 4px; }
-    input, select { width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--input); color: #fff; font-family: inherit; font-size: .86rem; font-weight: 700; }
-    input[type="range"] { padding: 4px 0; accent-color: var(--gold); }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .timer-row-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 10px; }
-    .timer-row-5 button { padding: 10px 2px; border-radius: 9px; border: none; font-family: inherit; font-size: .62rem; font-weight: 900; text-transform: uppercase; cursor: pointer; }
-    button.act { width: 100%; padding: 11px 9px; border-radius: 10px; border: none; font-family: inherit; font-size: .72rem; font-weight: 900; text-transform: uppercase; cursor: pointer; }
-    .btn-ok { background: var(--ok); color: #041b10; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-blue { background: var(--blue); color: #03121b; }
-    .btn-gold { background: var(--gold); color: #191200; }
-    .btn-pink { background: var(--pink); color: #1f0311; }
-    .btn-dark { background: #1a243d; color: #fff; border: 1px solid var(--line) !important; }
-    .btn-start-active { outline: 2px solid #fff; box-shadow: 0 0 12px rgba(255,255,255,0.35); }
-
-    .person-row { display: flex; align-items: center; gap: 4px; background: #080c17; padding: 5px; border-radius: 9px; margin-top: 5px; }
-    .person-row input { flex: 1; min-width: 0; padding: 6px; font-size: .8rem; }
-    .icon-btn { width: auto !important; padding: 6px 8px !important; border-radius: 7px; border: none; cursor: pointer; font-size: .74rem; font-weight: 800; flex-shrink: 0; }
-
-    .tourney-item { background: #080c17; border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-top: 8px; display: flex; flex-direction: column; gap: 7px; }
-    .tourney-item.active-t { border-color: var(--blue); box-shadow: 0 0 12px rgba(0,240,255,0.16); }
-    .t-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .t-name { font-size: .86rem; font-weight: 900; }
-    .t-mode-big { font-size: .68rem; font-weight: 900; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: .05em; }
-    .t-mode-big.m1v1 { background: rgba(0,240,255,0.18); color: var(--blue); border: 1px solid rgba(0,240,255,0.45); }
-    .t-mode-big.mparejas { background: rgba(255,79,163,0.18); color: var(--pink); border: 1px solid rgba(255,79,163,0.45); }
-    .t-meta { font-size: .65rem; font-weight: 700; color: rgba(255,255,255,0.62); }
-    .t-actions { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: flex-end; }
-    .t-actions button, .t-actions select { padding: 6px 8px; border-radius: 8px; font-size: .64rem; font-weight: 900; width: auto; }
-
-    .round-tabs-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; align-items: center; }
-    .round-tab-btn { padding: 6px 9px; border-radius: 8px; border: 1px solid var(--line); background: #141c30; color: #cbd5e1; font-family: inherit; font-size: .64rem; font-weight: 900; cursor: pointer; text-transform: uppercase; }
-    .round-tab-btn.active { background: var(--gold); color: #191200; border-color: transparent; }
-
-    .duel-tabs-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-    .duel-tab-btn { flex: 1 1 auto; min-width: 112px; padding: 8px 6px; border-radius: 9px; border: 1px solid rgba(0,240,255,0.4); background: #121c33; color: #fff; font-family: inherit; font-size: .64rem; font-weight: 900; text-transform: uppercase; cursor: pointer; text-align: center; }
-    .duel-tab-btn.active { background: linear-gradient(135deg, #00f0ff, #0077ff); color: #02101a; border-color: transparent; }
-    .duel-tab-btn.done { background: #1a202c; color: #718096; border-color: rgba(255,255,255,0.08); }
-    .duel-tab-btn.done.active { background: #2b3342; color: #e2e8f0; border: 2px solid var(--gold); }
-
-    .active-duel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .active-duel-title { font-size: .8rem; font-weight: 900; color: var(--gold); text-transform: uppercase; }
-    .active-duel-state { font-size: .6rem; font-weight: 900; padding: 3px 8px; border-radius: 999px; }
-    .ads-pend { background: rgba(0,240,255,0.14); color: var(--blue); }
-    .ads-done { background: rgba(113,128,150,0.22); color: #cbd5e1; }
-
-    .match-card { background: #080c17; border: 1px solid rgba(245,208,32,0.4); border-radius: 12px; padding: 10px; margin-top: 8px; }
-    .slot-row { display: flex; gap: 5px; align-items: center; margin-top: 5px; }
-    .slot-row select, .slot-row input { flex: 1; min-width: 0; padding: 7px; font-size: .8rem; }
-    .slot-row button { width: auto; padding: 7px 10px; border-radius: 8px; border: none; font-weight: 900; cursor: pointer; }
-    .slot-row .btn-cancel { background: #2c354d; color: #fff; border: 1px solid rgba(255,255,255,0.2); }
-    .slot-row.done-win select { border-color: var(--ok); color: var(--ok); }
-    .slot-row.done-lose { opacity: 0.45; }
-
-    .pareja-couple-box { background: rgba(255,255,255,0.03); border-radius: 8px; padding: 7px; margin-top: 6px; border-left: 3px solid var(--blue); }
-    .pareja-couple-box.B { border-left-color: var(--red); }
-    .pareja-couple-lbl { font-size: .62rem; font-weight: 900; letter-spacing: .08em; color: rgba(255,255,255,0.65); margin-bottom: 4px; }
-    .pareja-pick-block { margin-top: 10px; padding-top: 9px; border-top: 1px dashed rgba(255,255,255,0.14); }
-    .pareja-pick-title { font-size: .64rem; font-weight: 800; color: var(--gold); margin-bottom: 4px; text-transform: uppercase; }
-    .pick-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px; margin-bottom: 6px; }
-    .pick-btn { padding: 8px 6px; border-radius: 8px; border: 1px solid var(--line); background: #162038; color: #cbd5e1; font-family: inherit; font-size: .7rem; font-weight: 800; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .pick-btn.win { background: var(--ok); color: #041b10; border-color: var(--ok); }
-    .pick-btn.lose { opacity: 0.4; }
-    .pick-clear { padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: #2c354d; color: #fff; font-weight: 900; cursor: pointer; }
-
-    .status-pill { padding: 8px 10px; border-radius: 10px; font-size: .7rem; font-weight: 800; margin-top: 8px; line-height: 1.35; }
-    .st-ok { background: rgba(0,230,118,0.12); border: 1px solid rgba(0,230,118,0.45); color: var(--ok); }
-    .st-warn { background: rgba(245,208,32,0.12); border: 1px solid rgba(245,208,32,0.45); color: var(--gold); }
-    .adv-box { background: var(--card); border: 1px solid rgba(245,208,32,0.45); border-radius: 14px; padding: 12px; }
-    .adv-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-    .chip-l { padding: 3px 8px; border-radius: 999px; font-size: .66rem; font-weight: 800; background: rgba(0,240,255,0.15); color: var(--blue); border: 1px solid rgba(0,240,255,0.35); }
-    .chip-f { padding: 3px 8px; border-radius: 999px; font-size: .66rem; font-weight: 800; background: rgba(255,79,163,0.15); color: var(--pink); border: 1px solid rgba(255,79,163,0.35); }
-    .hint { font-size: .68rem; color: rgba(255,255,255,0.62); margin-top: 6px; line-height: 1.35; }
-    .clip-pill { display:inline-block; padding:3px 8px; border-radius:999px; font-size:.64rem; font-weight:800; background:rgba(245,208,32,0.14); color:var(--gold); border:1px solid rgba(245,208,32,0.4); margin-bottom:6px; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { background:var(--bg); color:#fff; font-family:'Montserrat',system-ui,sans-serif; padding:8px; padding-bottom:54px; overflow-x:hidden; }
+    .panel-shell { max-width:470px; margin:0 auto; display:flex; flex-direction:column; gap:10px; }
+    .sticky-top-shell { position:sticky; top:0; z-index:40; display:flex; flex-direction:column; gap:6px; background:rgba(7,11,20,0.96); padding-bottom:4px; backdrop-filter:blur(10px); }
+    .top-box { background:rgba(14,20,36,0.98); border:1px solid var(--line); border-radius:14px; padding:8px; }
+    .top-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; gap:6px; }
+    .brand { display:flex; align-items:center; gap:6px; font-size:.8rem; font-weight:900; letter-spacing:.04em; text-transform:uppercase; }
+    .dot-live { width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); flex-shrink:0; }
+    .dot-gold { width:8px; height:8px; border-radius:50%; background:var(--gold); box-shadow:0 0 8px var(--gold); flex-shrink:0; }
+    .head-right { display:flex; align-items:center; gap:5px; }
+    .turn-pill { padding:3px 8px; border-radius:999px; font-size:.64rem; font-weight:900; color:var(--gold); border:1px solid rgba(245,208,32,0.45); background:rgba(245,208,32,0.1); }
+    .fs-btn { height:26px; padding:0 8px; border-radius:8px; border:1px solid var(--line); background:var(--input); color:#fff; font-family:inherit; font-size:.72rem; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+    .fs-btn.on { border-color:var(--blue); color:var(--blue); }
+    .scene-bar { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+    .scene-bar button { padding:8px 1px; border-radius:8px; border:1px solid var(--line); background:#172138; color:#fff; font-size:clamp(.48rem,2.2vw,.58rem); font-weight:900; cursor:pointer; letter-spacing:-.02em; }
+    .scene-bar button.active { background:var(--blue); color:#03131d; border-color:var(--blue); }
+    .scene-bar button.btn-next-sc { border-color:rgba(245,208,32,0.45); color:var(--gold); }
+    .scene-bar button.btn-next-sc.active { background:var(--gold); color:#191200; border-color:var(--gold); }
+    .fx-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:6px; }
+    .fx-bar button { padding:6px 2px; border-radius:8px; font-size:.62rem; font-weight:800; cursor:pointer; background:transparent; }
+    .fx-rayo { color:var(--blue); border:1px solid rgba(0,240,255,0.55); }
+    .fx-flash { color:var(--gold); border:1px solid rgba(245,208,32,0.55); }
+    .fx-shake { color:var(--red); border:1px solid rgba(255,59,107,0.55); }
+    .fx-impact { color:var(--ok); border:1px solid rgba(0,230,118,0.55); }
+    .config-nav-box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:8px; }
+    .config-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+    .active-tourney-pill { font-size:.64rem; font-weight:800; color:#cbd5e1; background:rgba(255,255,255,0.06); border:1px solid var(--line); padding:3px 9px; border-radius:999px; max-width:64%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .active-tourney-pill b { color:var(--blue); }
+    .nav-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; }
+    .nav-grid button { padding:9px 1px; border-radius:8px; border:1px solid var(--line); background:#141c30; color:#cbd5e1; font-size:clamp(.46rem,2.05vw,.56rem); font-weight:900; cursor:pointer; text-transform:uppercase; letter-spacing:-.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nav-grid button.active { background:var(--gold); color:#191200; border-color:transparent; }
+    .panel { display:none; flex-direction:column; gap:10px; }
+    .panel.active { display:flex; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; }
+    .card-title-cyan { font-size:.92rem; font-weight:900; color:var(--blue); text-transform:uppercase; line-height:1.2; margin-bottom:10px; }
+    .card-title-pink { font-size:.92rem; font-weight:900; color:var(--pink); text-transform:uppercase; line-height:1.2; margin-bottom:10px; }
+    .card-title-gold { font-size:.92rem; font-weight:900; color:var(--gold); text-transform:uppercase; line-height:1.2; margin-bottom:10px; }
+    .card-title-sm { font-size:.72rem; font-weight:800; color:rgba(255,255,255,0.65); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
+    .arena-mini { background:#080c17; border:1px solid var(--line); border-radius:12px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .side-col { flex:1; min-width:0; }
+    .side-col.right { text-align:right; }
+    .side-name { font-size:.86rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .side-sub { font-size:.68rem; font-weight:700; color:rgba(255,255,255,0.68); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+    .mid-sec { text-align:center; padding:0 8px; flex-shrink:0; }
+    .mid-sec .big { font-size:1.5rem; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; }
+    .mid-sec .lbl { font-size:.62rem; font-weight:800; color:rgba(255,255,255,0.55); margin-top:2px; }
+    .parejas-turn-strip { margin-top:8px; padding:7px 10px; border-radius:10px; background:rgba(245,208,32,0.12); border:1px solid rgba(245,208,32,0.35); font-size:.72rem; font-weight:800; color:var(--gold); text-align:center; }
+    label.fl { display:block; font-size:.66rem; font-weight:800; color:rgba(255,255,255,0.65); text-transform:uppercase; margin-bottom:4px; }
+    input,select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--input); color:#fff; font-family:inherit; font-size:.92rem; font-weight:700; }
+    input[type="range"] { padding:4px 0; accent-color:var(--gold); }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+    .grid5 { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; }
+    button.act { width:100%; padding:11px 8px; border-radius:10px; border:none; font-family:inherit; font-size:.74rem; font-weight:900; text-transform:uppercase; cursor:pointer; }
+    button.act:disabled { opacity:.32; cursor:not-allowed; }
+    .grid5 button.act { padding:10px 2px; font-size:clamp(.5rem,2.2vw,.62rem); letter-spacing:-.02em; }
+    .btn-ok { background:var(--ok); color:#041b10; }
+    .btn-red { background:var(--red); color:#fff; }
+    .btn-blue { background:var(--blue); color:#03121b; }
+    .btn-gold { background:var(--gold); color:#191200; }
+    .btn-pink { background:var(--pink); color:#1f0311; }
+    .btn-dark { background:#1a243d; color:#fff; border:1px solid var(--line) !important; }
+    .btn-seg { padding:9px 6px; border-radius:9px; border:1px solid var(--line); background:var(--input); color:#cbd5e1; font-family:inherit; font-size:.7rem; font-weight:800; cursor:pointer; text-transform:uppercase; }
+    .btn-seg.active-blue { background:var(--blue); color:#02101a; border-color:transparent; }
+    .btn-seg.active-red { background:var(--red); color:#fff; border-color:transparent; }
+    .btn-seg.active-gold { background:var(--gold); color:#191200; border-color:transparent; }
+    .btn-seg:disabled { opacity:.32; cursor:not-allowed; }
+    .num-step-row { display:flex; align-items:center; gap:5px; }
+    .num-step-row input { flex:1; min-width:0; text-align:center; padding:9px 4px; font-size:1rem; }
+    .step-sq { width:36px; height:38px; border-radius:9px; border:none; font-family:inherit; font-size:1.15rem; font-weight:900; cursor:pointer; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; }
+    .person-row { display:flex; align-items:center; gap:5px; background:#080c17; padding:6px; border-radius:10px; margin-top:6px; }
+    .person-row input { flex:1; min-width:0; padding:7px; font-size:.82rem; }
+    .icon-btn { width:auto !important; padding:7px 9px !important; border-radius:8px; border:none; cursor:pointer; font-size:.76rem; font-weight:800; flex-shrink:0; }
+    .slot-row { display:flex; gap:5px; align-items:center; margin-top:5px; }
+    .slot-row input { flex:1; min-width:0; padding:8px; font-size:.85rem; }
+    .slot-row button { width:auto; padding:8px 10px; border-radius:8px; border:none; font-weight:900; cursor:pointer; flex-shrink:0; }
+    .slot-row .btn-cancel { background:#2c354d; color:#fff; border:1px solid rgba(255,255,255,0.2); }
+    .picker-slot-btn { flex:1; min-width:0; text-align:left; padding:9px 10px !important; border-radius:9px; border:1px solid var(--line) !important; background:#121a2e; color:#fff; font-family:inherit; font-size:.82rem; font-weight:800; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .picker-slot-btn.empty { color:rgba(255,255,255,0.45); font-style:italic; }
+    .picker-slot-btn.done-win { border-color:var(--ok) !important; color:var(--ok); background:rgba(0,230,118,0.08); }
+    .picker-slot-btn.done-lose { opacity:.42; }
+    .tourney-item { background:#080c17; border:1px solid var(--line); border-radius:12px; padding:10px; margin-top:8px; display:flex; flex-direction:column; gap:8px; }
+    .tourney-item.active-t { border-color:var(--blue); box-shadow:0 0 12px rgba(0,240,255,0.16); }
+    .t-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+    .t-info { flex:1; min-width:0; }
+    .t-name { font-size:.88rem; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .t-meta { font-size:.68rem; font-weight:700; color:rgba(255,255,255,0.65); margin-top:3px; display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+    .t-badge { display:inline-block; padding:2px 7px; border-radius:999px; font-size:.6rem; font-weight:900; background:rgba(0,240,255,0.18); color:var(--blue); }
+    .t-mode-tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.64rem; font-weight:900; text-transform:uppercase; }
+    .t-mode-1v1 { background:rgba(0,240,255,0.16); color:var(--blue); border:1px solid rgba(0,240,255,0.4); }
+    .t-mode-par { background:rgba(255,79,163,0.16); color:var(--pink); border:1px solid rgba(255,79,163,0.4); }
+    .t-actions { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+    .t-actions button { padding:7px 10px; border-radius:8px; border:none; font-family:inherit; font-size:.68rem; font-weight:900; cursor:pointer; }
+    .rule-toggle-btn { background:#1e293b; color:var(--gold); border:1px solid rgba(245,208,32,0.45) !important; }
+    .round-tabs-row { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; align-items:center; }
+    .round-tab-btn { padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:#141c30; color:#cbd5e1; font-family:inherit; font-size:.68rem; font-weight:900; cursor:pointer; text-transform:uppercase; }
+    .round-tab-btn.active { background:var(--gold); color:#191200; border-color:transparent; }
+    .duel-tabs-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .duel-tab-btn { flex:1 1 auto; min-width:118px; padding:9px 8px; border-radius:10px; border:1px solid rgba(0,240,255,0.4); background:#121c33; color:#fff; font-family:inherit; font-size:.68rem; font-weight:900; text-transform:uppercase; cursor:pointer; transition:all .18s; text-align:center; }
+    .duel-tab-btn.active { background:linear-gradient(135deg,#00f0ff,#0077ff); color:#02101a; border-color:transparent; box-shadow:0 0 14px rgba(0,240,255,0.35); }
+    .duel-tab-btn.done { background:#1a202c; color:#718096; border-color:rgba(255,255,255,0.08); box-shadow:none; }
+    .duel-tab-btn.done.active { background:#2b3342; color:#e2e8f0; border:2px solid var(--gold); }
+    .active-duel-head { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px; padding-bottom:6px; border-bottom:1px solid rgba(255,255,255,0.08); flex-wrap:wrap; }
+    .active-duel-title { font-size:.82rem; font-weight:900; color:var(--gold); text-transform:uppercase; }
+    .active-duel-right { display:flex; align-items:center; gap:5px; margin-left:auto; }
+    .btn-add-opp { padding:4px 8px; border-radius:8px; border:1px solid rgba(0,240,255,0.55); background:rgba(0,240,255,0.14); color:var(--blue); font-family:inherit; font-size:.62rem; font-weight:900; cursor:pointer; text-transform:uppercase; }
+    .active-duel-state { font-size:.64rem; font-weight:900; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+    .ads-pend { background:rgba(0,230,118,0.15); color:var(--ok); border:1px solid rgba(0,230,118,0.4); }
+    .ads-wait { background:rgba(245,208,32,0.14); color:var(--gold); border:1px solid rgba(245,208,32,0.35); }
+    .ads-done { background:rgba(113,128,150,0.22); color:#cbd5e1; border:1px solid rgba(255,255,255,0.14); }
+    .match-card { background:#080c17; border:1px solid rgba(245,208,32,0.4); border-radius:12px; padding:10px; margin-top:8px; }
+    .pareja-couple-box { background:rgba(255,255,255,0.03); border-radius:8px; padding:7px; margin-top:6px; border-left:3px solid var(--blue); }
+    .pareja-couple-box.B { border-left-color:var(--red); }
+    .pareja-couple-lbl { font-size:.64rem; font-weight:900; letter-spacing:.08em; color:rgba(255,255,255,0.65); margin-bottom:4px; }
+    .role-badge-mini { font-size:.6rem; font-weight:900; padding:3px 6px; border-radius:6px; flex-shrink:0; }
+    .rb-l { background:rgba(0,240,255,0.16); color:var(--blue); }
+    .rb-f { background:rgba(255,79,163,0.16); color:var(--pink); }
+    .status-pill { padding:8px 10px; border-radius:10px; font-size:.72rem; font-weight:800; margin-top:8px; line-height:1.35; }
+    .st-ok { background:rgba(0,230,118,0.12); border:1px solid rgba(0,230,118,0.45); color:var(--ok); }
+    .st-warn { background:rgba(245,208,32,0.12); border:1px solid rgba(245,208,32,0.45); color:var(--gold); }
+    .adv-box { background:var(--card); border:1px solid rgba(245,208,32,0.45); border-radius:16px; padding:12px; }
+    .adv-chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
+    .chip-l { padding:3px 8px; border-radius:999px; font-size:.68rem; font-weight:800; background:rgba(0,240,255,0.15); color:var(--blue); border:1px solid rgba(0,240,255,0.35); }
+    .chip-f { padding:3px 8px; border-radius:999px; font-size:.68rem; font-weight:800; background:rgba(255,79,163,0.15); color:var(--pink); border:1px solid rgba(255,79,163,0.35); }
+    .rep-count-bar { display:flex; align-items:center; justify-content:space-between; background:#080c17; border:1px solid var(--line); border-radius:12px; padding:8px 12px; margin-bottom:10px; }
+    .rep-count-btns { display:flex; align-items:center; gap:10px; }
+    .rep-count-btns button { width:38px; height:38px; border-radius:10px; border:none; font-size:1.2rem; font-weight:900; cursor:pointer; }
+    .rep-count-num { font-size:1.25rem; font-weight:900; min-width:28px; text-align:center; color:var(--gold); }
+    #dancer-picker-modal { position:fixed; inset:0; z-index:95; background:rgba(3,5,12,0.86); backdrop-filter:blur(8px); display:none; align-items:flex-end; justify-content:center; padding:12px; }
+    #dancer-picker-modal.open { display:flex; }
+    .picker-sheet { width:100%; max-width:460px; max-height:75vh; overflow-y:auto; background:#0e1424; border:1px solid var(--blue); border-radius:18px; padding:14px; display:flex; flex-direction:column; gap:8px; }
+    .picker-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+    .picker-head h4 { font-size:.88rem; font-weight:900; color:var(--blue); text-transform:uppercase; }
+    .picker-options-grid { display:flex; flex-direction:column; gap:6px; }
+    .picker-opt-btn { width:100%; text-align:left; padding:11px 12px; border-radius:10px; border:1px solid var(--line); background:#141c30; color:#fff; font-family:inherit; font-size:.88rem; font-weight:800; cursor:pointer; }
+    .picker-opt-btn:active { background:var(--blue); color:#02101a; }
+    .credit-box { text-align:center; padding:14px; border-radius:14px; background:rgba(14,20,36,0.7); border:1px solid var(--line); font-size:.74rem; font-weight:800; color:rgba(255,255,255,0.75); line-height:1.5; }
+    .credit-box b { color:var(--gold); display:block; font-size:.84rem; margin-top:2px; }
+    .hint { font-size:.72rem; color:rgba(255,255,255,0.65); margin-top:6px; line-height:1.35; }
+    .toast-copy { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--gold); color:#191200; padding:8px 16px; border-radius:999px; font-size:.76rem; font-weight:900; z-index:120; display:none; box-shadow:0 8px 24px rgba(0,0,0,0.6); }
+    .bracket-top-row { display:grid; grid-template-columns:1.35fr .85fr; gap:6px; align-items:stretch; }
+    .bracket-top-row button.act { padding:10px 6px; font-size:clamp(.62rem,2.45vw,.72rem); line-height:1.2; display:flex; align-items:center; justify-content:center; text-align:center; }
+    .duel-tab-btn.is-curr-disp { border-color:var(--gold); box-shadow:0 0 10px rgba(245,208,32,0.32); }
+    .pos-order-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+    .pos-order-grid button.act, .pos-order-grid .btn-seg { padding:9px 4px; font-size:clamp(.52rem,2.1vw,.64rem); line-height:1.2; text-transform:uppercase; display:flex; align-items:center; justify-content:center; text-align:center; min-height:42px; }
   </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
   <div class="panel-shell">
     <div class="sticky-top-shell">
@@ -157,8 +171,7 @@
         <div class="top-head">
           <div class="brand"><span class="dot-live"></span> MOSTRAR</div>
           <div class="head-right">
-            <span class="mode-pill-top m1v1" id="top-mode-pill">1 VS 1</span>
-            <span class="turn-pill" id="live-turn-badge">T1/4</span>
+            <span class="turn-pill" id="live-turn-badge">TURNO 1/4</span>
             <button class="fs-btn" id="btn-fs-ctrl" onclick="toggleFullscreen()" title="Pantalla Completa">⛶</button>
           </div>
         </div>
@@ -166,6 +179,7 @@
           <button data-sc="vs" onclick="setScene('vs')">VS</button>
           <button data-sc="raffle" onclick="setScene('raffle')">SORTEO</button>
           <button data-sc="bracket" onclick="setScene('bracket')">LLAVES</button>
+          <button data-sc="next" class="btn-next-sc" onclick="setScene('next')">NEXT</button>
           <button data-sc="judges" onclick="setScene('judges')">JURADOS</button>
           <button data-sc="winner" onclick="setScene('winner')">WINNER</button>
           <button data-sc="backdrop" onclick="setScene('backdrop')">FONDO</button>
@@ -178,31 +192,35 @@
         </div>
       </div>
 
-      <div class="nav-shell">
-        <div class="nav-section-title">CONFIGURAR</div>
+      <div class="config-nav-box">
+        <div class="config-head">
+          <div class="brand"><span class="dot-gold"></span> CONFIGURAR</div>
+          <div class="active-tourney-pill" id="active-t-header">TORNEO ACTIVO: <b>Torneo 1</b></div>
+        </div>
         <div class="nav-grid">
           <button class="active" data-tab="people" onclick="goToTab('people')">BAILARINES</button>
           <button data-tab="bracket" onclick="goToTab('bracket')">LLAVES</button>
           <button data-tab="timer" onclick="goToTab('timer')">RELOJ</button>
           <button data-tab="repechaje" onclick="goToTab('repechaje')">REPECHAJE</button>
           <button data-tab="crown" onclick="goToTab('crown')">CORONAR</button>
-          <button data-tab="config" onclick="goToTab('config')">CREAR</button>
+          <button data-tab="config" onclick="goToTab('config')">TORNEO</button>
         </div>
       </div>
     </div>
 
     <!-- TAB BAILARINES -->
     <div id="tab-people" class="panel active">
-      <div id="clipboard-indicator"></div>
-
       <div class="card" id="people-1v1-wrap">
         <div class="card-title-cyan">Participantes 1 vs 1 (<span id="cur-t-label">Torneo 1</span>)</div>
         <div class="slot-row">
           <input id="p-new-name" placeholder="Nuevo participante" />
-          <button class="btn-gold" onclick="pasteToRoster('participants')" title="Pegar nombre copiado">📋</button>
           <button class="btn-ok" onclick="addPerson('participants')">+</button>
+          <button class="btn-gold" onclick="pasteDancer('participants')" title="Pegar bailarín copiado">📥</button>
         </div>
-        <div class="hint">Solo se agregan bailarines desde aquí. Tocá 📄 para copiar un nombre y 📋 para pegarlo en otro torneo.</div>
+        <div class="grid2" style="margin-top:8px;">
+          <button class="act btn-dark" style="padding:7px;font-size:.66rem;" onclick="copyRosterList('participants')">📋 Copiar lista</button>
+          <button class="act btn-dark" style="padding:7px;font-size:.66rem;" onclick="pasteRosterList('participants')">📥 Pegar lista</button>
+        </div>
         <div id="p-list"></div>
       </div>
 
@@ -210,18 +228,26 @@
         <div class="card">
           <div class="card-title-cyan">Líderes — Parejas (<span id="parejas-l-count">0</span>)</div>
           <div class="slot-row">
-            <input id="sl-new-name" placeholder="Nuevo Líder" />
-            <button class="btn-gold" onclick="pasteToRoster('leaders')" title="Pegar nombre copiado">📋</button>
+            <input id="sl-new-name" placeholder="Nuevo Líder (chico/conduce)" />
             <button class="btn-ok" onclick="addParejasPerson('leaders')">+</button>
+            <button class="btn-gold" onclick="pasteDancer('leaders')" title="Pegar bailarín copiado">📥</button>
+          </div>
+          <div class="grid2" style="margin-top:8px;">
+            <button class="act btn-dark" style="padding:7px;font-size:.66rem;" onclick="copyRosterList('leaders')">📋 Copiar lista</button>
+            <button class="act btn-dark" style="padding:7px;font-size:.66rem;" onclick="pasteRosterList('leaders')">📥 Pegar lista</button>
           </div>
           <div id="sl-list"></div>
         </div>
         <div class="card">
           <div class="card-title-pink">Followers — Parejas (<span id="parejas-f-count">0</span>)</div>
           <div class="slot-row">
-            <input id="sf-new-name" placeholder="Nueva Follower" />
-            <button class="btn-gold" onclick="pasteToRoster('followers')" title="Pegar nombre copiado">📋</button>
+            <input id="sf-new-name" placeholder="Nueva Follower (chica/conducida)" />
             <button class="btn-ok" onclick="addParejasPerson('followers')">+</button>
+            <button class="btn-gold" onclick="pasteDancer('followers')" title="Pegar bailarín copiado">📥</button>
+          </div>
+          <div class="grid2" style="margin-top:8px;">
+            <button class="act btn-dark" style="padding:7px;font-size:.66rem;" onclick="copyRosterList('followers')">📋 Copiar lista</button>
+            <button class="act btn-dark" style="padding:7px;font-size:.66rem;" onclick="pasteRosterList('followers')">📥 Pegar lista</button>
           </div>
           <div id="sf-list"></div>
           <div id="parejas-roster-status"></div>
@@ -230,11 +256,7 @@
 
       <div class="card">
         <div class="card-title-cyan">Jurados</div>
-        <div class="slot-row">
-          <input id="j-new-name" placeholder="Nuevo jurado" />
-          <button class="btn-gold" onclick="pasteToRoster('judges')" title="Pegar nombre copiado">📋</button>
-          <button class="btn-ok" onclick="addPerson('judges')">+</button>
-        </div>
+        <div class="slot-row"><input id="j-new-name" placeholder="Nuevo jurado" /><button class="btn-ok" onclick="addPerson('judges')">+</button></div>
         <div id="j-list"></div>
       </div>
     </div>
@@ -243,16 +265,21 @@
     <div id="tab-bracket" class="panel">
       <div id="bracket-1v1-wrap" style="display:flex;flex-direction:column;gap:10px;">
         <div class="card">
-          <button class="act btn-gold" onclick="runRaffle()">🎲 Sortear 1 vs 1 (5s → Llaves)</button>
+          <div class="bracket-top-row">
+            <button class="act btn-gold" onclick="runRaffle()">🎲 Sortear 1 vs 1 (5s → Llaves)</button>
+            <button class="act btn-blue" id="btn-set-curr-1v1" onclick="setSelectedDuelAsCurrent()">🎯 Elegir actual</button>
+          </div>
           <div id="bracket-1v1-selectors"></div>
           <div id="bracket-1v1-active"></div>
         </div>
       </div>
-
       <div id="bracket-parejas-wrap" style="display:none;flex-direction:column;gap:10px;">
         <div class="card">
           <div class="card-title-pink">Llaves — Modo Parejas</div>
-          <button class="act btn-gold" onclick="runParejasRaffle(true)">🎲 Sortear Ronda 1 (5s → Llaves)</button>
+          <div class="bracket-top-row">
+            <button class="act btn-gold" onclick="runParejasRaffle(true)">🎲 Sortear Ronda 1 (5s → Llaves)</button>
+            <button class="act btn-blue" id="btn-set-curr-parejas" onclick="setSelectedDuelAsCurrent()">🎯 Elegir actual</button>
+          </div>
           <div id="parejas-selectors"></div>
           <div id="parejas-active-duel"></div>
         </div>
@@ -263,58 +290,66 @@
     <!-- TAB RELOJ -->
     <div id="tab-timer" class="panel">
       <div class="card">
-        <div class="card-title-sm" id="mini-arena-title">Duelo Activo en Arena</div>
+        <div class="card-title-sm" style="margin-bottom:6px;">Modo de Reloj Activo</div>
+        <div class="grid3" style="margin-bottom:10px;">
+          <button class="btn-seg" id="ctx-btn-duel" onclick="setArenaContext('duel')">⚔️ Duelo</button>
+          <button class="btn-seg" id="ctx-btn-rep" onclick="setArenaContext('repechaje')">🔥 Repechaje</button>
+          <button class="btn-seg" id="ctx-btn-gen" onclick="setArenaContext('generic')">⏱ Genérico</button>
+        </div>
         <div class="arena-mini">
-          <div class="side-col">
-            <div class="side-name" id="mini-p1" style="color:var(--blue)">—</div>
-            <div class="side-sub" id="mini-p1-sub"></div>
-          </div>
-          <div class="mid-sec">
-            <div class="big" id="mini-sec">60</div>
-            <div class="lbl" id="mini-status">LISTO</div>
-          </div>
-          <div class="side-col right">
-            <div class="side-name" id="mini-p2" style="color:var(--red)">—</div>
-            <div class="side-sub" id="mini-p2-sub"></div>
-          </div>
+          <div class="side-col"><div class="side-name" id="mini-p1" style="color:var(--blue)">—</div><div class="side-sub" id="mini-p1-sub"></div></div>
+          <div class="mid-sec"><div class="big" id="mini-sec">60</div><div class="lbl" id="mini-status">LISTO</div></div>
+          <div class="side-col right"><div class="side-name" id="mini-p2" style="color:var(--red)">—</div><div class="side-sub" id="mini-p2-sub"></div></div>
         </div>
         <div class="parejas-turn-strip" id="parejas-turn-strip" style="display:none;"></div>
       </div>
 
       <div class="card">
         <div class="card-title-cyan" id="timer-card-title">Reloj Automático por Turnos</div>
-        <div class="grid2">
-          <div><label class="fl">Segundos</label><input id="t-dur" type="number" value="60" min="5" max="600" /></div>
-          <div><label class="fl">Turnos</label><input id="t-turns" type="number" value="4" min="1" max="20" /></div>
+        <div class="grid2" style="margin-bottom:10px;">
+          <div>
+            <label class="fl">Segundos</label>
+            <div class="num-step-row">
+              <input id="t-dur" type="number" value="60" min="5" max="600" onchange="updateTimerDurationConfig(this.value)" />
+              <button class="step-sq btn-red" onclick="stepTimerDuration(-5)">−</button>
+              <button class="step-sq btn-ok" onclick="stepTimerDuration(5)">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="fl">Turnos</label>
+            <div class="num-step-row">
+              <input id="t-turns" type="number" value="4" min="1" max="20" onchange="updateTimerTurnsConfig(this.value)" />
+              <button class="step-sq btn-red" onclick="stepTimerTurns(-1)">−</button>
+              <button class="step-sq btn-ok" onclick="stepTimerTurns(1)">+</button>
+            </div>
+          </div>
         </div>
-
-        <div class="timer-row-5">
-          <button class="btn-ok" onclick="startAutoTimer()">▶ Iniciar</button>
-          <button class="btn-gold" onclick="resumeTimer()">⏯ Cont.</button>
-          <button class="btn-red" onclick="pauseTimer()">⏸ Pausar</button>
-          <button class="btn-dark" onclick="nextTurn()">⏭ Sig.</button>
-          <button class="btn-dark" onclick="resetTimer()">↻ Rein.</button>
+        <div class="grid5">
+          <button class="act btn-ok" onclick="startAutoTimer()">▶ Iniciar</button>
+          <button class="act btn-gold" onclick="resumeTimer()">⏯ Seguir</button>
+          <button class="act btn-red" onclick="pauseTimer()">⏸ Pausar</button>
+          <button class="act btn-dark" onclick="nextTurn()">⏭ Sig.</button>
+          <button class="act btn-dark" onclick="resetTimer()">↻ Rein.</button>
         </div>
-
-        <div class="grid2" style="margin-top:8px">
+        <div class="grid2" style="margin-top:8px;">
           <button class="act btn-blue" onclick="setScene('vs')">🖥 Ver VS</button>
           <button class="act btn-pink" onclick="goToTab('bracket')">🏆 Ir a Llaves</button>
         </div>
-
-        <div class="card-title-sm" style="margin-top:12px;">Posición y Turno Inicial (Efecto Color / B&N)</div>
-        <button class="act btn-dark" style="margin-bottom:7px" onclick="swapSides()">⇄ Invertir Lugares (Izq ↔ Der)</button>
-        <div class="grid2">
-          <button class="act btn-blue" id="btn-start-left" onclick="setStarter('left')">🔵 Empieza Izquierda</button>
-          <button class="act btn-red" id="btn-start-right" onclick="setStarter('right')">🔴 Empieza Derecha</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title-gold">⏱ Reloj Genérico (Desempate / Improvisado)</div>
-        <div class="hint" style="margin-top:0;margin-bottom:8px;">Muestra SOLO el tiempo y el turno en pantalla, sin fotos ni nombres.</div>
-        <div class="grid2">
-          <button class="act btn-gold" onclick="startGenericClock()">▶ Mostrar Reloj Genérico</button>
-          <button class="act btn-dark" onclick="setScene('vs')">↩ Volver a VS</button>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);">
+          <div class="card-title-sm" style="margin-bottom:6px;">Posición y Orden de Inicio</div>
+          <div class="pos-order-grid">
+            <button class="act btn-dark" id="btn-swap-sides" onclick="swapSides()">⇄ Invertir Lugares</button>
+            <button class="btn-seg" id="btn-start-left" onclick="setFirstSide('left')">🔵 Empieza Pareja A</button>
+            <button class="btn-seg" id="btn-start-right" onclick="setFirstSide('right')">🔴 Empieza Pareja B</button>
+          </div>
+          <div id="timer-cross-rule-wrap" style="margin-top:10px;">
+            <div class="card-title-sm" style="margin-bottom:6px;">Turno 3 Parejas</div>
+            <div class="grid2">
+              <button class="btn-seg" id="btn-timer-rule-l1f2" onclick="setActiveCrossRule('L1F2')">Líder 1 + Seguidor 2</button>
+              <button class="btn-seg" id="btn-timer-rule-l2f1" onclick="setActiveCrossRule('L2F1')">Líder 2 + Seguidor 1</button>
+            </div>
+          </div>
+          <div class="hint" id="swap-disabled-hint" style="display:none;color:var(--gold);">En Repechaje (bailan todos a la vez) y Reloj Genérico estas opciones están deshabilitadas.</div>
         </div>
       </div>
     </div>
@@ -322,62 +357,69 @@
     <!-- TAB REPECHAJE -->
     <div id="tab-repechaje" class="panel">
       <div class="card">
-        <div class="card-title-gold">🔥 Repechaje (Independiente de las Llaves)</div>
-        <label class="fl">Cantidad de bailarines</label>
-        <div class="slot-row" style="margin-bottom:10px;">
-          <select id="rep-count" onchange="setRepechajeCount(+this.value)">
-            <option value="3">3 bailarines</option>
-            <option value="4">4 bailarines</option>
-            <option value="5">5 bailarines</option>
-            <option value="6">6 bailarines</option>
-            <option value="7">7 bailarines</option>
-            <option value="8">8 bailarines</option>
-          </select>
+        <div class="card-title-gold">Repechaje — Battle Grupal</div>
+        <div class="hint" style="margin-top:0;margin-bottom:10px;">Bailan todos los elegidos a la vez. No interfiere con Llaves, Jurados ni Winner.</div>
+        <div class="rep-count-bar">
+          <span style="font-size:.78rem;font-weight:900;text-transform:uppercase;">Cantidad de bailarines</span>
+          <div class="rep-count-btns">
+            <button class="btn-red" onclick="changeRepechajeCount(-1)">−</button>
+            <span class="rep-count-num" id="rep-count-val">3</span>
+            <button class="btn-ok" onclick="changeRepechajeCount(1)">+</button>
+          </div>
         </div>
+        <div class="card-title-sm">Bailarines en Repechaje (tocar para elegir)</div>
         <div id="rep-slots-list"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title-cyan">Reloj Propio del Repechaje</div>
-        <div class="arena-mini" style="margin-bottom:8px;justify-content:center;gap:14px;">
-          <div class="mid-sec"><div class="big" id="rep-mini-sec">45</div><div class="lbl" id="rep-mini-status">LISTO</div></div>
-          <div class="turn-pill" id="rep-turn-badge">T1/4</div>
+        <div class="grid2" style="margin-top:10px;">
+          <button class="act btn-blue" onclick="sendRepechajeToVS()">⚔️ Enviar a VS</button>
+          <button class="act btn-gold" onclick="goRepechajeToTimer()">⏱ Ir a Reloj</button>
         </div>
-        <div class="grid2">
-          <div><label class="fl">Segundos</label><input id="rep-dur" type="number" value="45" min="5" max="600" /></div>
-          <div><label class="fl">Turnos</label><input id="rep-turns" type="number" value="4" min="1" max="20" /></div>
-        </div>
-        <div class="timer-row-5">
-          <button class="btn-ok" onclick="repStart()">▶ Iniciar</button>
-          <button class="btn-gold" onclick="repResume()">⏯ Cont.</button>
-          <button class="btn-red" onclick="repPause()">⏸ Pausar</button>
-          <button class="btn-dark" onclick="repNextTurn()">⏭ Sig.</button>
-          <button class="btn-dark" onclick="repReset()">↻ Rein.</button>
-        </div>
-        <button class="act btn-gold" style="margin-top:10px" onclick="showRepechajeScene()">🔥 Mostrar Repechaje en Display</button>
+        <button class="act btn-pink" style="margin-top:8px;" onclick="showRepechajeDisplay()">🖥 Mostrar Repechaje</button>
       </div>
     </div>
 
     <!-- TAB CORONAR -->
     <div id="tab-crown" class="panel">
       <div class="card" id="crown-1v1-card">
-        <div class="card-title-cyan">Coronar Ganador Directo (1 vs 1)</div>
-        <div class="slot-row">
-          <select id="crown-name"></select>
-          <button class="btn-gold" onclick="crownDirect()">🏆 Coronar</button>
+        <div class="card-title-cyan">Coronar Ganador (1 vs 1)</div>
+        <label class="fl">Elegir ganador de la lista o escribir uno nuevo</label>
+        <div class="slot-row" id="crown-1v1-pick-row">
+          <button class="picker-slot-btn empty" id="crown-1v1-btn" onclick="pickCrown1v1()">Tocar para elegir bailarín...</button>
+          <button class="btn-dark" onclick="toggleCrownCustom('1v1')">✏️ Nuevo</button>
         </div>
+        <div class="slot-row" id="crown-1v1-custom-row" style="display:none;">
+          <input id="crown-name" placeholder="Escribir nombre nuevo..." />
+          <button class="btn-dark" onclick="toggleCrownCustom('1v1')">📋 Lista</button>
+        </div>
+        <button class="act btn-gold" style="margin-top:10px;" onclick="crownDirect()">🏆 Coronar Ganador</button>
       </div>
+
       <div class="card" id="crown-parejas-card" style="display:none;">
-        <div class="card-title-pink">Coronar Ganadores Directo (Parejas)</div>
+        <div class="card-title-pink">Coronar Ganadores (Parejas)</div>
         <label class="fl">Mejor Líder</label>
-        <select id="crown-parejas-leader" style="margin-bottom:8px;"></select>
-        <label class="fl">Mejor Follower</label>
-        <select id="crown-parejas-follower" style="margin-bottom:10px;"></select>
-        <button class="act btn-gold" onclick="crownParejasDirect()">🏆 Coronar Líder y Follower</button>
+        <div class="slot-row" id="crown-l-pick-row">
+          <button class="picker-slot-btn empty" id="crown-l-btn" onclick="pickCrownParejas('leader')">Tocar para elegir Líder...</button>
+          <button class="btn-dark" onclick="toggleCrownCustom('leader')">✏️ Nuevo</button>
+        </div>
+        <div class="slot-row" id="crown-l-custom-row" style="display:none;">
+          <input id="crown-parejas-leader" placeholder="Escribir Líder nuevo..." />
+          <button class="btn-dark" onclick="toggleCrownCustom('leader')">📋 Lista</button>
+        </div>
+
+        <label class="fl" style="margin-top:10px;">Mejor Follower</label>
+        <div class="slot-row" id="crown-f-pick-row">
+          <button class="picker-slot-btn empty" id="crown-f-btn" onclick="pickCrownParejas('follower')">Tocar para elegir Follower...</button>
+          <button class="btn-dark" onclick="toggleCrownCustom('follower')">✏️ Nuevo</button>
+        </div>
+        <div class="slot-row" id="crown-f-custom-row" style="display:none;">
+          <input id="crown-parejas-follower" placeholder="Escribir Follower nueva..." />
+          <button class="btn-dark" onclick="toggleCrownCustom('follower')">📋 Lista</button>
+        </div>
+
+        <button class="act btn-gold" style="margin-top:12px;" onclick="crownParejasDirect()">🏆 Coronar Líder y Follower</button>
       </div>
     </div>
 
-    <!-- TAB CREAR (antes CONFIGURACIÓN) -->
+    <!-- TAB TORNEO -->
     <div id="tab-config" class="panel">
       <div class="card" id="pwa-install-card" style="display:none;">
         <div class="card-title-cyan">App Instalable (Sin barra de navegador)</div>
@@ -385,38 +427,57 @@
       </div>
 
       <div class="card">
-        <div class="card-title-gold">Crear Nuevo Torneo</div>
-        <label class="fl">Nombre</label>
-        <input id="new-t-name" placeholder="Ej: Copa Salsa Apertura" style="margin-bottom:8px;" />
-        <label class="fl">Modalidad (fija para este torneo)</label>
-        <select id="new-t-mode" style="margin-bottom:8px;" onchange="document.getElementById('new-t-cross-wrap').style.display=this.value==='salsa'?'block':'none';">
-          <option value="1v1">🥊 1 vs 1</option>
-          <option value="salsa">💃 Parejas</option>
-        </select>
-        <div id="new-t-cross-wrap" style="display:none;margin-bottom:8px;">
-          <label class="fl">Regla Turno 3 (Cruce de Parejas)</label>
-          <select id="new-t-cross">
-            <option value="L1F2">Líder 1 + Follower 2</option>
-            <option value="L2F1">Líder 2 + Follower 1</option>
-          </select>
-        </div>
-        <button class="act btn-blue" onclick="createNewTournament()">➕ Crear Torneo Nuevo</button>
-      </div>
-
-      <div class="card">
-        <div class="card-title-cyan">Torneo Activo</div>
+        <div class="card-title-gold">Crear y Gestionar Torneos</div>
         <label class="fl">Nombre del Torneo</label>
-        <input id="cfg-t-name" onchange="state.tournamentName=this.value;sync();" style="margin-bottom:8px;" />
+        <input id="cfg-t-name" placeholder="Ej: La Contienda" onchange="state.tournamentName=this.value;sync();" style="margin-bottom:8px;" />
         <label class="fl">Fecha del Torneo</label>
-        <input id="cfg-t-date" type="date" onchange="state.tournamentDate=this.value;sync();" />
-        <button class="act btn-ok" style="margin-top:8px" onclick="saveCurrentTournament()">💾 Guardar Cambios del Torneo</button>
+        <input id="cfg-t-date" type="date" onchange="state.tournamentDate=this.value;sync();" style="margin-bottom:10px;" />
+        <label class="fl">Modalidad del Torneo Activo</label>
+        <div class="grid2" style="margin-bottom:10px;">
+          <button class="btn-seg" id="cfg-mode-1v1" onclick="setActiveTournamentMode('1v1')">🥊 1 vs 1</button>
+          <button class="btn-seg" id="cfg-mode-salsa" onclick="setActiveTournamentMode('salsa')">💃 Parejas</button>
+        </div>
+        <div id="cfg-cross-rule-wrap" style="display:none;margin-bottom:10px;">
+          <label class="fl">Regla de Cruce en Turno 3 (Parejas)</label>
+          <div class="grid2">
+            <button class="btn-seg" id="cfg-rule-l1f2" onclick="setActiveCrossRule('L1F2')">Líder 1 + Follower 2</button>
+            <button class="btn-seg" id="cfg-rule-l2f1" onclick="setActiveCrossRule('L2F1')">Líder 2 + Follower 1</button>
+          </div>
+        </div>
+        <div class="grid2">
+          <button class="act btn-ok" onclick="saveCurrentTournament()">💾 Guardar Actual</button>
+          <button class="act btn-blue" onclick="openNewTournamentDialog()">➕ Crear Nuevo</button>
+        </div>
+
+        <div id="new-tourney-box" style="display:none;margin-top:10px;padding:10px;border-radius:12px;background:#080c17;border:1px solid var(--blue);">
+          <div class="card-title-sm" style="color:var(--blue);">Nuevo Torneo</div>
+          <input id="new-t-name" placeholder="Nombre (ej: La Contienda)" style="margin-bottom:6px;" />
+          <input id="new-t-date" type="date" style="margin-bottom:8px;" />
+          <label class="fl">Elegir Modalidad</label>
+          <div class="grid2" style="margin-bottom:8px;">
+            <button class="btn-seg active-blue" id="new-mode-1v1" onclick="selectNewMode('1v1')">🥊 1 vs 1</button>
+            <button class="btn-seg" id="new-mode-salsa" onclick="selectNewMode('salsa')">💃 Parejas</button>
+          </div>
+          <div id="new-rule-wrap" style="display:none;margin-bottom:8px;">
+            <label class="fl">Regla Turno 3 (Parejas)</label>
+            <div class="grid2">
+              <button class="btn-seg active-gold" id="new-rule-l1f2" onclick="selectNewRule('L1F2')">Líder 1 + Follower 2</button>
+              <button class="btn-seg" id="new-rule-l2f1" onclick="selectNewRule('L2F1')">Líder 2 + Follower 1</button>
+            </div>
+          </div>
+          <div class="grid2">
+            <button class="act btn-ok" onclick="confirmCreateNewTournament()">✓ Crear</button>
+            <button class="act btn-dark" onclick="document.getElementById('new-tourney-box').style.display='none'">Cancelar</button>
+          </div>
+        </div>
+
         <div class="card-title-sm" style="margin-top:14px;margin-bottom:4px;">Torneos Guardados</div>
         <div id="tourney-list"></div>
       </div>
 
       <div class="card">
         <div class="card-title-cyan">Pantalla Completa y Tamaño LED (px)</div>
-        <button class="act btn-dark" style="margin-bottom:8px" onclick="toggleFullscreen()">⛶ Pantalla Completa</button>
+        <button class="act btn-dark" style="margin-bottom:8px" onclick="toggleFullscreen()">⛶ Pantalla Completa (F11)</button>
         <div class="grid2"><input id="cfg-w" type="number" value="1280" /><input id="cfg-h" type="number" value="720" /></div>
         <div class="grid2" style="margin-top:8px">
           <button class="act btn-blue" onclick="setExact(true)">Aplicar px</button>
@@ -428,6 +489,7 @@
         <div class="card-title-cyan">Base de Datos (Firebase RTDB)</div>
         <input id="cfg-fb" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" />
         <div class="slot-row"><input id="cfg-sala" value="batalla-principal" placeholder="Sala" /><button class="btn-blue" onclick="saveFirebase()">Vincular</button></div>
+        <div class="hint">Para operar dos eventos totalmente separados al mismo tiempo, usá distinta <b>Sala</b> o abrí con <code>?sala=parejas</code>.</div>
       </div>
 
       <div class="card">
@@ -435,28 +497,71 @@
         <input id="cfg-winner-title" placeholder="CAMPEÓN GANADOR ABSOLUTO" onchange="state.winnerTitle=this.value;sync();" />
         <label class="fl" style="margin-top:8px">Opacidad imagen FONDO: <span id="bd-op-val">92%</span></label>
         <input id="cfg-bd-op" type="range" min="0.1" max="1" step="0.02" value="0.92" oninput="state.backdropOpacity=+this.value;document.getElementById('bd-op-val').textContent=Math.round(this.value*100)+'%';sync();" />
+        <div class="hint">La imagen de <b>FONDO</b>, el fondo VS y el logo se eligen en la laptop desde <b>🖼 Fotos PC</b>.</div>
+      </div>
+
+      <div class="credit-box">
+        Creador del sistema
+        <b>Carlos Andrés Machuca Navarrete</b>
+        <span style="font-size:.62rem;opacity:.55;">Versión 2.2</span>
       </div>
     </div>
   </div>
+
+  <div id="dancer-picker-modal" onclick="if(event.target===this)closeDancerPicker()">
+    <div class="picker-sheet">
+      <div class="picker-head">
+        <h4 id="picker-title">Elegir Bailarín</h4>
+        <button class="icon-btn btn-dark" onclick="closeDancerPicker()">✕</button>
+      </div>
+      <div class="picker-options-grid" id="picker-options"></div>
+    </div>
+  </div>
+
+  <div class="toast-copy" id="toast-copy"></div>
 
   <script>
     const DEFAULT_FIREBASE_URL = 'https://batallamachuv1-default-rtdb.firebaseio.com';
     const URL_ROOM = new URLSearchParams(location.search).get('sala');
     const DEFAULT_ROOM = URL_ROOM || 'batalla-principal';
+    const ROUND_COLORS = ['#ffd700', '#00e676', '#00f0ff', '#c084fc', '#ff6b6b'];
 
     const channel = new BroadcastChannel('dance_battle_sync');
     let raffleTimeout = null;
     let activeTournamentId = String(localStorage.getItem('db_active_tourney') || '1');
-    let deletedTournaments = JSON.parse(localStorage.getItem('db_deleted_tourneys') || '{}');
     let lastRemoteTs = 0;
     let serverOffset = 0;
     const serverNow = () => Date.now() + serverOffset;
 
-    let copiedName = localStorage.getItem('db_copied_name') || '';
+    let selParejasRound = null, selParejasDuel = 0;
+    let sel1v1Round = null, sel1v1Duel = 0;
+    let newTourneyMode = '1v1', newTourneyRule = 'L1F2';
+    let pickerCallback = null;
+
+    let crownPick1v1 = '', crownPickL = '', crownPickF = '';
+    const crownCustomMode = { '1v1': false, leader: false, follower: false };
+
+    const uid = () => 'id_' + Math.random().toString(36).slice(2, 9);
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-copy');
+      el.textContent = msg; el.style.display = 'block';
+      clearTimeout(el._t); el._t = setTimeout(() => { el.style.display = 'none'; }, 1800);
+    }
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+    function formatDateLabel(d) {
+      if (!d) return '';
+      const p = String(d).split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : d;
+    }
 
     function toggleFullscreen() {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-      else document.exitFullscreen().catch(() => {});
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => alert('Tu navegador no permite pantalla completa directa desde web. Podés instalar la App desde el menú para abrir sin barra.'));
+      } else { document.exitFullscreen().catch(() => {}); }
     }
     document.addEventListener('fullscreenchange', () => {
       const btn = document.getElementById('btn-fs-ctrl');
@@ -471,8 +576,7 @@
     });
     async function installPWA() {
       if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null;
       const card = document.getElementById('pwa-install-card');
       if (card) card.style.display = 'none';
@@ -484,10 +588,7 @@
       if (!fb) return;
       try {
         const t0 = Date.now();
-        const res = await fetch(`${fb}/rooms/_clock.json`, {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ '.sv': 'timestamp' })
-        });
+        const res = await fetch(`${fb}/rooms/_clock.json`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({'.sv':'timestamp'}) });
         const t1 = Date.now();
         if (!res.ok) return;
         const srv = await res.json();
@@ -495,87 +596,90 @@
       } catch (e) {}
     }
 
-    let selParejasRound = null, selParejasDuel = 0;
-    let sel1v1Round = null, sel1v1Duel = 0;
-
-    const uid = () => 'id_' + Math.random().toString(36).slice(2, 9);
-    const todayISO = () => new Date().toISOString().slice(0, 10);
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-    function formatDateLabel(d) {
-      if (!d) return '';
-      const p = String(d).split('-');
-      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : d;
-    }
-
     function makeDefaultParejas(crossRule = 'L1F2') {
       return {
         crossRule: crossRule === 'L2F1' ? 'L2F1' : 'L1F2',
-        leaders: [{ id: uid(), name: 'Líder 1' }, { id: uid(), name: 'Líder 2' }, { id: uid(), name: 'Líder 3' }, { id: uid(), name: 'Líder 4' }],
-        followers: [{ id: uid(), name: 'Follower 1' }, { id: uid(), name: 'Follower 2' }, { id: uid(), name: 'Follower 3' }, { id: uid(), name: 'Follower 4' }],
+        leaders: [{ id:uid(), name:'Líder 1' }, { id:uid(), name:'Líder 2' }, { id:uid(), name:'Líder 3' }, { id:uid(), name:'Líder 4' }],
+        followers: [{ id:uid(), name:'Follower 1' }, { id:uid(), name:'Follower 2' }, { id:uid(), name:'Follower 3' }, { id:uid(), name:'Follower 4' }],
         rounds: [],
-        activeMatch: { coupleA: { leader: 'Líder 1', follower: 'Follower 1' }, coupleB: { leader: 'Líder 2', follower: 'Follower 2' } },
-        timer: { duration: 40, remaining: 40, turn: 1, totalTurns: 4, running: false, endAt: null },
-        winner: { leader: '—', follower: '—' }
-      };
-    }
-
-    function makeDefaultRepechaje() {
-      return {
-        count: 3,
-        dancers: ['', '', ''],
-        timer: { duration: 45, remaining: 45, turn: 1, totalTurns: 4, running: false, endAt: null }
+        activeMatch: { coupleA:{ leader:'Líder 1', follower:'Follower 1' }, coupleB:{ leader:'Líder 2', follower:'Follower 2' } },
+        timer: { duration:40, remaining:40, turn:1, totalTurns:4, running:false, endAt:null, firstSide:'A' },
+        winner: { leader:'—', follower:'—' }
       };
     }
 
     function makeDefaultState(id, customName = '', customDate = '', mode = '1v1', crossRule = 'L1F2') {
       const idStr = String(id);
       return {
-        tournamentId: idStr,
-        tournamentName: customName || `Torneo ${idStr}`,
-        tournamentDate: customDate || todayISO(),
-        mode: mode === 'salsa' ? 'salsa' : '1v1',
-        scene: 'vs', p1Index: 0, p2Index: 1,
-        swapped: false,
-        starter: 'left',
-        participants: [{ id: uid(), name: 'Bailarín 1' }, { id: uid(), name: 'Bailarín 2' }, { id: uid(), name: 'Bailarín 3' }],
-        judges: [{ id: uid(), name: 'Jurado 1' }, { id: uid(), name: 'Jurado 2' }],
-        bracket: [],
-        timer: { duration: 60, remaining: 60, turn: 1, totalTurns: 4, running: false, endAt: null },
-        raffle: { running: false, endsAt: null },
-        winner: { name: '—' }, winnerTitle: 'CAMPEÓN GANADOR ABSOLUTO',
-        bgOpacity: 0.3, backdropOpacity: 0.92, logoOpacity: 0.14,
-        screen: { exactMode: false, w: 1280, h: 720 }, fx: { id: 0, type: '' },
-        salsa: makeDefaultParejas(crossRule),
-        repechaje: makeDefaultRepechaje(),
-        updatedAt: 0
+        tournamentId: idStr, tournamentName: customName || `Torneo ${idStr}`, tournamentDate: customDate || todayISO(),
+        mode: mode === 'salsa' ? 'salsa' : '1v1', scene:'vs', arenaContext:'duel', p1Index:0, p2Index:1,
+        participants: [{ id:uid(), name:'Bailarín 1' }, { id:uid(), name:'Bailarín 2' }, { id:uid(), name:'Bailarín 3' }],
+        judges: [{ id:uid(), name:'Jurado 1' }, { id:uid(), name:'Jurado 2' }],
+        bracket: [], currentMatchRef: { mode:mode === 'salsa' ? 'salsa' : '1v1', roundIdx:0, matchIdx:0, manual:false },
+        timer: { duration:60, remaining:60, turn:1, totalTurns:4, running:false, endAt:null, firstSide:'left' },
+        genericTimer: { duration:40, remaining:40, turn:1, totalTurns:4, running:false, endAt:null },
+        repechaje: { count:3, dancers:['','',''], timer:{ duration:60, remaining:60, turn:1, totalTurns:2, running:false, endAt:null } },
+        raffle: { running:false, endsAt:null }, winner: { name:'—' }, winnerTitle:'CAMPEÓN GANADOR ABSOLUTO',
+        bgOpacity:0.3, backdropOpacity:0.92, logoOpacity:0.14,
+        screen: { exactMode:false, w:1280, h:720 }, fx: { id:0, type:'' },
+        salsa: makeDefaultParejas(crossRule), updatedAt: 0
       };
+    }
+
+    function normalizeMatch1v1(m) {
+      if (!m || typeof m !== 'object') return { p1:'', p2:'', bye:false, winner:null };
+      const bye = Boolean(m.bye);
+      const w = (m.winner === 0 || m.winner === 1) ? m.winner : null;
+      return { ...m, p1: m.p1 ?? '', p2: m.p2 ?? '', bye, winner: bye ? 0 : w };
+    }
+    function normalizeMatchParejas(m) {
+      if (!m || typeof m !== 'object') return { id:uid(), coupleA:{ leader:'', follower:'' }, coupleB:{ leader:'', follower:'' }, bye:false, winnerLeader:null, winnerFollower:null };
+      const bye = Boolean(m.bye);
+      const wl = (m.winnerLeader === 'A' || m.winnerLeader === 'B') ? m.winnerLeader : null;
+      const wf = (m.winnerFollower === 'A' || m.winnerFollower === 'B') ? m.winnerFollower : null;
+      return {
+        ...m,
+        coupleA: { leader: m.coupleA?.leader ?? '', follower: m.coupleA?.follower ?? '' },
+        coupleB: { leader: m.coupleB?.leader ?? '', follower: m.coupleB?.follower ?? '' },
+        bye,
+        winnerLeader: bye ? 'A' : wl,
+        winnerFollower: bye ? 'A' : wf
+      };
+    }
+    function normalizeRounds(rounds, isParejas) {
+      if (!Array.isArray(rounds)) return [];
+      return rounds.map(r => ({
+        ...r,
+        name: r?.name || 'Ronda',
+        matches: Array.isArray(r?.matches) ? r.matches.map(m => isParejas ? normalizeMatchParejas(m) : normalizeMatch1v1(m)) : []
+      }));
     }
 
     function normalizeRemoteState(data, fallbackId) {
       if (!data || typeof data !== 'object') return null;
       const idStr = String(fallbackId ?? data.tournamentId ?? '1');
-      const base = makeDefaultState(idStr, '', '', data.mode === 'salsa' ? 'salsa' : '1v1', data.salsa?.crossRule || 'L1F2');
-      const ds = data.salsa || {};
-      const bs = base.salsa;
-      const dr = data.repechaje || {};
-      const br = base.repechaje;
+      const base = makeDefaultState(idStr);
+      const ds = data.salsa || {}, bs = base.salsa, dr = data.repechaje || {}, br = base.repechaje;
+      const curRefRaw = data.currentMatchRef || {};
       return {
         ...base, ...data,
         mode: data.mode === 'salsa' ? 'salsa' : '1v1',
+        arenaContext: ['duel','repechaje','generic'].includes(data.arenaContext) ? data.arenaContext : 'duel',
         tournamentId: idStr,
         tournamentName: data.tournamentName ?? base.tournamentName,
         tournamentDate: data.tournamentDate ?? base.tournamentDate,
-        swapped: Boolean(data.swapped),
-        starter: data.starter === 'right' ? 'right' : 'left',
         participants: Array.isArray(data.participants) ? data.participants : base.participants,
         judges: Array.isArray(data.judges) ? data.judges : base.judges,
-        bracket: Array.isArray(data.bracket) ? data.bracket : [],
+        bracket: normalizeRounds(data.bracket, false),
+        currentMatchRef: {
+          mode: curRefRaw.mode === 'salsa' ? 'salsa' : (curRefRaw.mode === '1v1' ? '1v1' : (data.mode === 'salsa' ? 'salsa' : '1v1')),
+          roundIdx: Math.max(0, Number(curRefRaw.roundIdx) || 0),
+          matchIdx: Math.max(0, Number(curRefRaw.matchIdx) || 0),
+          manual: Boolean(curRefRaw.manual)
+        },
         timer: { ...base.timer, ...(data.timer || {}) },
+        genericTimer: { ...base.genericTimer, ...(data.genericTimer || {}) },
+        repechaje: { count:Math.max(2, Number(dr.count || br.count)), dancers:Array.isArray(dr.dancers) ? dr.dancers : br.dancers, timer:{ ...br.timer, ...(dr.timer || {}) } },
         raffle: { ...base.raffle, ...(data.raffle || {}) },
         winner: { ...base.winner, ...(data.winner || {}) },
         screen: { ...base.screen, ...(data.screen || {}) },
@@ -585,18 +689,10 @@
           crossRule: ds.crossRule === 'L2F1' ? 'L2F1' : 'L1F2',
           leaders: Array.isArray(ds.leaders) ? ds.leaders : bs.leaders,
           followers: Array.isArray(ds.followers) ? ds.followers : bs.followers,
-          rounds: Array.isArray(ds.rounds) ? ds.rounds : [],
-          activeMatch: {
-            coupleA: { ...bs.activeMatch.coupleA, ...(ds.activeMatch?.coupleA || {}) },
-            coupleB: { ...bs.activeMatch.coupleB, ...(ds.activeMatch?.coupleB || {}) }
-          },
+          rounds: normalizeRounds(ds.rounds, true),
+          activeMatch: { coupleA:{ ...bs.activeMatch.coupleA, ...(ds.activeMatch?.coupleA || {}) }, coupleB:{ ...bs.activeMatch.coupleB, ...(ds.activeMatch?.coupleB || {}) } },
           timer: { ...bs.timer, ...(ds.timer || {}) },
           winner: { ...bs.winner, ...(ds.winner || {}) }
-        },
-        repechaje: {
-          count: Math.max(2, +(dr.count || br.count)),
-          dancers: Array.isArray(dr.dancers) ? dr.dancers : br.dancers,
-          timer: { ...br.timer, ...(dr.timer || {}) }
         }
       };
     }
@@ -606,25 +702,20 @@
         const raw = localStorage.getItem('dance_battle_tournaments_v2');
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            Object.keys(deletedTournaments).forEach(k => delete parsed[k]);
-            if (Object.keys(parsed).length) return parsed;
-          }
+          if (parsed && typeof parsed === 'object' && Object.keys(parsed).length) return parsed;
         }
       } catch (e) {}
-      return { '1': makeDefaultState('1', 'Torneo 1', todayISO(), '1v1') };
+      return { '1': makeDefaultState('1') };
     }
     let tournaments = loadTournaments();
     if (!tournaments[activeTournamentId]) activeTournamentId = Object.keys(tournaments)[0] || '1';
     let state = normalizeRemoteState(tournaments[activeTournamentId], activeTournamentId) || makeDefaultState(activeTournamentId);
 
-    function getSala() { return URL_ROOM || localStorage.getItem('db_fb_sala') || DEFAULT_ROOM; }
-
+    const getSala = () => URL_ROOM || localStorage.getItem('db_fb_sala') || DEFAULT_ROOM;
     function saveAllTournaments() {
       tournaments[activeTournamentId] = state;
       localStorage.setItem('dance_battle_tournaments_v2', JSON.stringify(tournaments));
       localStorage.setItem('db_active_tourney', String(activeTournamentId));
-      localStorage.setItem('db_deleted_tourneys', JSON.stringify(deletedTournaments));
     }
 
     async function pullTournamentsIndexFromFirebase() {
@@ -632,30 +723,39 @@
       const sala = getSala();
       if (!fb) return;
       try {
-        const delRes = await fetch(`${fb}/rooms/${sala}_deleted.json`);
-        if (delRes.ok) {
-          const remDel = await delRes.json();
-          if (remDel && typeof remDel === 'object') {
-            deletedTournaments = { ...deletedTournaments, ...remDel };
-            Object.keys(deletedTournaments).forEach(k => delete tournaments[k]);
-            localStorage.setItem('db_deleted_tourneys', JSON.stringify(deletedTournaments));
-          }
+        const [resT, resDel] = await Promise.all([
+          fetch(`${fb}/rooms/${sala}_tournaments.json`),
+          fetch(`${fb}/rooms/${sala}_deleted.json`)
+        ]);
+        const map = resT.ok ? await resT.json() : null;
+        const delMap = resDel.ok ? await resDel.json() : null;
+
+        if (delMap && typeof delMap === 'object') {
+          Object.entries(delMap).forEach(([delId, delTs]) => {
+            const localTs = Number(tournaments[delId]?.updatedAt || 0);
+            if (tournaments[delId] && Number(delTs) >= localTs) delete tournaments[delId];
+          });
         }
-        const res = await fetch(`${fb}/rooms/${sala}_tournaments.json`);
-        if (!res.ok) return;
-        const map = await res.json();
         if (map && typeof map === 'object') {
           Object.entries(map).forEach(([k, val]) => {
-            if (deletedTournaments[k]) return;
             if (val && typeof val === 'object') {
+              const delTs = Number(delMap?.[k] || 0), remoteTs = Number(val.updatedAt || 0);
+              if (delTs > remoteTs) return;
               const localTs = Number(tournaments[k]?.updatedAt || 0);
-              const remoteTs = Number(val.updatedAt || 0);
-              if (!tournaments[k] || remoteTs > localTs) tournaments[k] = normalizeRemoteState(val, k);
+              if (!tournaments[k] || remoteTs >= localTs) tournaments[k] = normalizeRemoteState(val, k);
             }
           });
-          localStorage.setItem('dance_battle_tournaments_v2', JSON.stringify(tournaments));
-          renderControl();
         }
+        if (!tournaments[activeTournamentId]) {
+          const remaining = Object.keys(tournaments);
+          if (remaining.length) { activeTournamentId = remaining[0]; state = normalizeRemoteState(tournaments[activeTournamentId], activeTournamentId); }
+          else { activeTournamentId = '1'; state = makeDefaultState('1'); tournaments['1'] = state; }
+        } else {
+          state = normalizeRemoteState(tournaments[activeTournamentId], activeTournamentId) || state;
+        }
+        localStorage.setItem('dance_battle_tournaments_v2', JSON.stringify(tournaments));
+        localStorage.setItem('db_active_tourney', String(activeTournamentId));
+        renderControl();
       } catch (e) {}
     }
 
@@ -663,110 +763,121 @@
       const fb = (localStorage.getItem('db_fb_url') || DEFAULT_FIREBASE_URL).replace(/\/$/, '');
       const sala = getSala();
       if (!fb) return;
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) && !force) return;
+      if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName) && !force) return;
       try {
-        const res = await fetch(`${fb}/rooms/${sala}_tournaments/${activeTournamentId}.json`);
-        const data = res.ok ? await res.json() : null;
-        if (!data) return;
+        const res = await fetch(`${fb}/rooms/${sala}.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || typeof data !== 'object') return;
         const remoteTs = Number(data.updatedAt || 0);
         if (!force && remoteTs && remoteTs <= lastRemoteTs) return;
         lastRemoteTs = Math.max(lastRemoteTs, remoteTs || serverNow());
-        const merged = normalizeRemoteState(data, activeTournamentId);
+        const remoteTid = String(data.tournamentId || activeTournamentId);
+        const merged = normalizeRemoteState(data, remoteTid);
         if (!merged) return;
-        state = merged;
-        tournaments[activeTournamentId] = state;
-        localStorage.setItem('dance_battle_tournaments_v2', JSON.stringify(tournaments));
-        localStorage.setItem('dance_battle_state', JSON.stringify(state));
+        activeTournamentId = remoteTid; state = merged; tournaments[activeTournamentId] = state;
+        saveAllTournaments(); localStorage.setItem('dance_battle_state', JSON.stringify(state));
         renderControl();
       } catch (e) {}
     }
 
-    /* ==================== TORNEOS ==================== */
-    function saveCurrentTournament() {
-      const nameVal = document.getElementById('cfg-t-name').value.trim();
-      const dateVal = document.getElementById('cfg-t-date').value;
-      if (nameVal) state.tournamentName = nameVal;
-      if (dateVal) state.tournamentDate = dateVal;
-      sync();
-      alert(`Torneo "${state.tournamentName}" guardado.`);
-    }
-
-    function createNewTournament() {
-      const rawName = document.getElementById('new-t-name').value.trim();
-      const mode = document.getElementById('new-t-mode').value === 'salsa' ? 'salsa' : '1v1';
-      const cross = document.getElementById('new-t-cross').value === 'L2F1' ? 'L2F1' : 'L1F2';
-      const cleanName = rawName || `Torneo ${Object.keys(tournaments).length + 1}`;
-      tournaments[activeTournamentId] = state;
-      const newId = 't_' + Date.now().toString(36);
-      delete deletedTournaments[newId];
-      activeTournamentId = newId;
-      state = makeDefaultState(newId, cleanName, todayISO(), mode, cross);
-      document.getElementById('new-t-name').value = '';
-      selParejasRound = null; selParejasDuel = 0; sel1v1Round = null; sel1v1Duel = 0;
-      saveAllTournaments();
-      sync();
-      goToTab('people');
-    }
-
-    async function loadTournamentById(id) {
-      const key = String(id);
-      if (!tournaments[key]) return;
-      tournaments[activeTournamentId] = state;
-      activeTournamentId = key;
-      state = normalizeRemoteState(tournaments[key], key) || makeDefaultState(key);
-      selParejasRound = null; selParejasDuel = 0; sel1v1Round = null; sel1v1Duel = 0;
-      saveAllTournaments();
-      renderControl();
-      await pullFromFirebase(true);
-      sync();
-    }
-
-    function changeTournamentCrossRule(id, rule) {
-      const key = String(id);
-      if (!tournaments[key]) return;
-      tournaments[key].salsa = tournaments[key].salsa || makeDefaultParejas(rule);
-      tournaments[key].salsa.crossRule = rule === 'L2F1' ? 'L2F1' : 'L1F2';
-      tournaments[key].updatedAt = serverNow();
-      if (activeTournamentId === key) {
-        state.salsa.crossRule = tournaments[key].salsa.crossRule;
-        sync();
-      } else {
+    function setActiveTournamentMode(m) { state.mode = m === 'salsa' ? 'salsa' : '1v1'; syncCurrentMatchRef(true); sync(); }
+    function setActiveCrossRule(rule) { state.salsa.crossRule = rule === 'L2F1' ? 'L2F1' : 'L1F2'; sync(); }
+    function toggleSavedTournamentRule(id) {
+      const key = String(id), t = tournaments[key];
+      if (!t || !t.salsa) return;
+      const nextRule = t.salsa.crossRule === 'L2F1' ? 'L1F2' : 'L2F1';
+      t.salsa.crossRule = nextRule; t.updatedAt = serverNow();
+      if (key === String(activeTournamentId)) { state.salsa.crossRule = nextRule; sync(); }
+      else {
         localStorage.setItem('dance_battle_tournaments_v2', JSON.stringify(tournaments));
         const fb = (localStorage.getItem('db_fb_url') || DEFAULT_FIREBASE_URL).replace(/\/$/, '');
-        if (fb) fetch(`${fb}/rooms/${getSala()}_tournaments/${key}/salsa/crossRule.json`, { method: 'PUT', body: JSON.stringify(tournaments[key].salsa.crossRule) }).catch(() => {});
+        if (fb) fetch(`${fb}/rooms/${getSala()}_tournaments/${key}.json`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(t) }).catch(() => {});
         renderControl();
       }
     }
 
-    function deleteTournamentById(id) {
+    function saveCurrentTournament() {
+      const n = document.getElementById('cfg-t-name').value.trim(), d = document.getElementById('cfg-t-date').value;
+      if (n) state.tournamentName = n;
+      if (d) state.tournamentDate = d;
+      sync(); showToast(`Torneo "${state.tournamentName}" guardado`);
+    }
+    function openNewTournamentDialog() {
+      const box = document.getElementById('new-tourney-box');
+      document.getElementById('new-t-name').value = `Torneo ${Object.keys(tournaments).length + 1}`;
+      document.getElementById('new-t-date').value = todayISO();
+      selectNewMode('1v1'); selectNewRule('L1F2');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+    function selectNewMode(m) {
+      newTourneyMode = m;
+      document.getElementById('new-mode-1v1').className = 'btn-seg ' + (m === '1v1' ? 'active-blue' : '');
+      document.getElementById('new-mode-salsa').className = 'btn-seg ' + (m === 'salsa' ? 'active-red' : '');
+      document.getElementById('new-rule-wrap').style.display = m === 'salsa' ? 'block' : 'none';
+    }
+    function selectNewRule(r) {
+      newTourneyRule = r;
+      document.getElementById('new-rule-l1f2').className = 'btn-seg ' + (r === 'L1F2' ? 'active-gold' : '');
+      document.getElementById('new-rule-l2f1').className = 'btn-seg ' + (r === 'L2F1' ? 'active-gold' : '');
+    }
+    function confirmCreateNewTournament() {
+      const cleanName = document.getElementById('new-t-name').value.trim() || `Torneo ${Object.keys(tournaments).length + 1}`;
+      const cleanDate = document.getElementById('new-t-date').value || todayISO();
+      tournaments[activeTournamentId] = state;
+      const newId = 't_' + Date.now().toString(36);
+      activeTournamentId = newId;
+      state = makeDefaultState(newId, cleanName, cleanDate, newTourneyMode, newTourneyRule);
+      selParejasRound = null; selParejasDuel = 0; sel1v1Round = null; sel1v1Duel = 0;
+      crownPick1v1 = ''; crownPickL = ''; crownPickF = '';
+      document.getElementById('new-tourney-box').style.display = 'none';
+      saveAllTournaments(); sync();
+    }
+
+    async function loadTournamentById(id) {
       const key = String(id);
-      const keys = Object.keys(tournaments);
+      tournaments[activeTournamentId] = state;
+      const fb = (localStorage.getItem('db_fb_url') || DEFAULT_FIREBASE_URL).replace(/\/$/, '');
+      let remoteTourney = null;
+      if (fb) {
+        try {
+          const res = await fetch(`${fb}/rooms/${getSala()}_tournaments/${key}.json`);
+          if (res.ok) remoteTourney = await res.json();
+        } catch (e) {}
+      }
+      activeTournamentId = key;
+      const localTourney = tournaments[key];
+      const useRemote = remoteTourney && Number(remoteTourney.updatedAt || 0) >= Number(localTourney?.updatedAt || 0);
+      state = normalizeRemoteState(useRemote ? remoteTourney : localTourney, key) || makeDefaultState(key);
+      selParejasRound = null; selParejasDuel = 0; sel1v1Round = null; sel1v1Duel = 0;
+      crownPick1v1 = ''; crownPickL = ''; crownPickF = '';
+      saveAllTournaments(); sync(); showToast(`Cargado: ${state.tournamentName}`);
+    }
+
+    function deleteTournamentById(id) {
+      const key = String(id), keys = Object.keys(tournaments);
       if (keys.length <= 1) return alert('Debe quedar al menos un torneo guardado.');
       const targetName = tournaments[key]?.tournamentName || `Torneo ${key}`;
-      if (!confirm(`¿Borrar "${targetName}" de forma definitiva en todos los dispositivos?`)) return;
-
+      if (!confirm(`¿Borrar "${targetName}"?`)) return;
       delete tournaments[key];
-      deletedTournaments[key] = serverNow();
       const fb = (localStorage.getItem('db_fb_url') || DEFAULT_FIREBASE_URL).replace(/\/$/, '');
       const sala = getSala();
       if (fb) {
-        fetch(`${fb}/rooms/${sala}_tournaments/${key}.json`, { method: 'DELETE' }).catch(() => {});
-        fetch(`${fb}/rooms/${sala}_deleted/${key}.json`, { method: 'PUT', body: JSON.stringify(deletedTournaments[key]) }).catch(() => {});
+        fetch(`${fb}/rooms/${sala}_tournaments/${key}.json`, { method:'DELETE' }).catch(() => {});
+        fetch(`${fb}/rooms/${sala}_deleted/${key}.json`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(serverNow()) }).catch(() => {});
       }
       if (activeTournamentId === key) {
         activeTournamentId = Object.keys(tournaments)[0];
         state = normalizeRemoteState(tournaments[activeTournamentId], activeTournamentId) || makeDefaultState(activeTournamentId);
         selParejasRound = null; selParejasDuel = 0; sel1v1Round = null; sel1v1Duel = 0;
       }
-      saveAllTournaments();
-      sync();
+      saveAllTournaments(); sync();
     }
 
     function saveFirebase() {
       localStorage.setItem('db_fb_url', document.getElementById('cfg-fb').value.trim());
       localStorage.setItem('db_fb_sala', document.getElementById('cfg-sala').value.trim() || 'batalla-principal');
-      syncServerClock();
-      pullTournamentsIndexFromFirebase();
+      syncServerClock(); pullTournamentsIndexFromFirebase();
       pullFromFirebase(true).then(() => alert('Base de datos vinculada y sincronizada'));
     }
 
@@ -778,73 +889,163 @@
       if (id === 'config') pullTournamentsIndexFromFirebase();
     }
 
-    function sync() {
-      state.updatedAt = serverNow();
-      lastRemoteTs = state.updatedAt;
-      saveAllTournaments();
-      localStorage.setItem('dance_battle_state', JSON.stringify(state));
-      channel.postMessage(state);
-      const fb = (localStorage.getItem('db_fb_url') || DEFAULT_FIREBASE_URL).replace(/\/$/, '');
-      const sala = getSala();
-      if (fb) {
-        fetch(`${fb}/rooms/${sala}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) }).catch(() => {});
-        fetch(`${fb}/rooms/${sala}_tournaments/${activeTournamentId}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) }).catch(() => {});
+    /* ==================== LÓGICA DE DUELO EN CURSO / REALIZADO / A REALIZAR ==================== */
+    function isDuelDone(m, isParejas) {
+      if (!m) return false;
+      if (m.bye) return true;
+      return isParejas
+        ? ((m.winnerLeader === 'A' || m.winnerLeader === 'B') && (m.winnerFollower === 'A' || m.winnerFollower === 'B'))
+        : (m.winner === 0 || m.winner === 1);
+    }
+
+    function getFirstPendingDuel(isParejas) {
+      const rounds = isParejas ? (state.salsa.rounds || []) : (state.bracket || []);
+      for (let ri = 0; ri < rounds.length; ri++) {
+        const ms = rounds[ri].matches || [];
+        for (let mi = 0; mi < ms.length; mi++) {
+          if (!isDuelDone(ms[mi], isParejas)) return { ri, mi };
+        }
       }
-      renderControl();
+      return null;
     }
 
-    function setScene(s) { state.scene = s; sync(); }
-    function fx(type) { state.fx = { id: serverNow(), type }; sync(); }
-
-    /* ==================== COPIAR / PEGAR BAILARINES ==================== */
-    function copyName(name) {
-      const clean = String(name || '').trim();
-      if (!clean) return;
-      copiedName = clean;
-      localStorage.setItem('db_copied_name', copiedName);
-      renderControl();
-    }
-    function pasteToRoster(group) {
-      if (!copiedName) return alert('Primero tocá 📄 junto a un bailarín para copiarlo.');
-      if (group === 'participants' || group === 'judges') {
-        state[group].push({ id: uid(), name: copiedName });
+    function syncCurrentMatchRef(force = false) {
+      const isParejas = state.mode === 'salsa';
+      const rounds = isParejas ? (state.salsa.rounds || []) : (state.bracket || []);
+      if (!rounds.length) {
+        state.currentMatchRef = { mode: state.mode, roundIdx: 0, matchIdx: 0, manual: false };
+        return;
+      }
+      if (!force && state.currentMatchRef?.manual && state.currentMatchRef.mode === state.mode) {
+        const mri = Number(state.currentMatchRef.roundIdx);
+        const mmi = Number(state.currentMatchRef.matchIdx);
+        if (rounds[mri]?.matches?.[mmi]) return;
+      }
+      const pending = getFirstPendingDuel(isParejas);
+      if (pending) {
+        state.currentMatchRef = { mode: state.mode, roundIdx: pending.ri, matchIdx: pending.mi, manual: false };
       } else {
-        state.salsa[group].push({ id: uid(), name: copiedName });
+        const lastRi = rounds.length - 1;
+        const lastMi = Math.max(0, (rounds[lastRi].matches || []).length - 1);
+        state.currentMatchRef = { mode: state.mode, roundIdx: lastRi, matchIdx: lastMi, manual: false };
       }
+    }
+
+    function setSelectedDuelAsCurrent() {
+      const isParejas = state.mode === 'salsa';
+      const rounds = isParejas ? (state.salsa.rounds || []) : (state.bracket || []);
+      if (!rounds.length) return showToast('Todavía no hay llaves sorteadas');
+      const pendingObj = getFirstPendingDuel(isParejas);
+      let ri = isParejas ? selParejasRound : sel1v1Round;
+      if (ri === null || ri >= rounds.length) ri = pendingObj ? pendingObj.ri : rounds.length - 1;
+      ri = Math.max(0, ri);
+      const matches = rounds[ri].matches || [];
+      let mi = isParejas ? selParejasDuel : sel1v1Duel;
+      if (mi >= matches.length) mi = 0;
+      mi = Math.max(0, mi);
+      if (!matches[mi]) return showToast('No hay duelo válido seleccionado');
+      state.currentMatchRef = { mode: state.mode, roundIdx: ri, matchIdx: mi, manual: true };
+      sync();
+      showToast(`Actual en Display: ${rounds[ri].name} — Duelo ${mi + 1}`);
+    }
+
+    function sync() {
+      state.updatedAt = serverNow(); lastRemoteTs = state.updatedAt;
+      saveAllTournaments(); localStorage.setItem('dance_battle_state', JSON.stringify(state));
+      channel.postMessage(state);
+      const fb = localStorage.getItem('db_fb_url') || DEFAULT_FIREBASE_URL, sala = getSala();
+      if (fb) {
+        const cleanFb = fb.replace(/\/$/, '');
+        fetch(`${cleanFb}/rooms/${sala}.json`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(state) }).catch(() => {});
+        fetch(`${cleanFb}/rooms/${sala}_tournaments/${activeTournamentId}.json`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(state) }).catch(() => {});
+        fetch(`${cleanFb}/rooms/${sala}_deleted/${activeTournamentId}.json`, { method:'DELETE' }).catch(() => {});
+      }
+      renderControl();
+    }
+
+    function setScene(s) {
+      if (s === 'next') {
+        const ref = state.currentMatchRef;
+        const rounds = state.mode === 'salsa' ? (state.salsa.rounds || []) : (state.bracket || []);
+        const validManual = Boolean(ref?.manual && ref.mode === state.mode && rounds[ref.roundIdx]?.matches?.[ref.matchIdx]);
+        if (!validManual) syncCurrentMatchRef(true);
+      }
+      state.scene = s;
       sync();
     }
+    function fx(type) { state.fx = { id: serverNow(), type }; sync(); }
 
-    function sameName(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
+    const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+
+    function copyDancerName(name) {
+      const clean = String(name || '').trim(); if (!clean) return;
+      localStorage.setItem('db_copied_dancer', clean); showToast(`Copiado: ${clean}`);
+    }
+    function pasteDancer(targetGroup) {
+      const copied = (localStorage.getItem('db_copied_dancer') || '').trim();
+      if (!copied) return showToast('No hay ningún bailarín copiado');
+      const list = targetGroup === 'participants' ? state.participants : state.salsa[targetGroup];
+      if (list.some(p => sameName(p.name, copied))) return showToast(`"${copied}" ya está en la lista`);
+      list.push({ id:uid(), name:copied }); sync(); showToast(`Pegado: ${copied}`);
+    }
+    function copyRosterList(group) {
+      const list = group === 'participants' ? state.participants : state.salsa[group];
+      const names = (list || []).map(p => p.name).filter(Boolean);
+      if (!names.length) return showToast('Lista vacía');
+      localStorage.setItem('db_copied_list', JSON.stringify(names)); showToast(`Copiados ${names.length} nombres`);
+    }
+    function pasteRosterList(group) {
+      try {
+        const names = JSON.parse(localStorage.getItem('db_copied_list') || '[]');
+        if (!Array.isArray(names) || !names.length) return showToast('No hay lista copiada');
+        const list = group === 'participants' ? state.participants : state.salsa[group];
+        let added = 0;
+        names.forEach(n => { const c = String(n||'').trim(); if (c && !list.some(p => sameName(p.name, c))) { list.push({ id:uid(), name:c }); added++; } });
+        sync(); showToast(added ? `Pegados ${added} bailarines` : 'Todos ya estaban en la lista');
+      } catch (e) {}
+    }
+
     function addPerson(group) {
       const el = document.getElementById(group === 'participants' ? 'p-new-name' : 'j-new-name');
       const name = el.value.trim(); if (!name) return;
-      state[group].push({ id: uid(), name }); el.value = ''; sync();
+      state[group].push({ id:uid(), name }); el.value = ''; sync();
     }
     function renamePerson(group, idx, rawNewName) {
-      const newName = String(rawNewName || '').trim();
-      const oldName = state[group][idx]?.name || '';
+      const newName = String(rawNewName || '').trim(), oldName = state[group][idx]?.name || '';
       if (!newName) { renderControl(); return; }
       state[group][idx].name = newName;
       if (group === 'participants' && oldName && !sameName(oldName, newName)) {
-        (state.bracket || []).forEach(r => (r.matches || []).forEach(m => {
-          if (sameName(m.p1, oldName)) m.p1 = newName;
-          if (sameName(m.p2, oldName)) m.p2 = newName;
-        }));
+        (state.bracket || []).forEach(r => (r.matches || []).forEach(m => { if (sameName(m.p1, oldName)) m.p1 = newName; if (sameName(m.p2, oldName)) m.p2 = newName; }));
+        if (Array.isArray(state.repechaje?.dancers)) state.repechaje.dancers = state.repechaje.dancers.map(n => sameName(n, oldName) ? newName : n);
         if (sameName(state.winner?.name, oldName)) state.winner.name = newName;
       }
       sync();
     }
+    function purgeNameFromState(name) {
+      const target = (name || '').trim().toLowerCase(); if (!target) return;
+      (state.bracket || []).forEach(round => (round.matches || []).forEach(m => {
+        const hit0 = (m.p1||'').trim().toLowerCase() === target, hit1 = (m.p2||'').trim().toLowerCase() === target;
+        if (hit0) m.p1 = ''; if (hit1) m.p2 = '';
+        if ((m.winner === 0 && hit0) || (m.winner === 1 && hit1)) m.winner = null;
+      }));
+      if ((state.winner?.name||'').trim().toLowerCase() === target) state.winner = { name:'—' };
+      const p1Name = (state.participants[state.p1Index]?.name||'').trim().toLowerCase();
+      const p2Name = (state.participants[state.p2Index]?.name||'').trim().toLowerCase();
+      if (!p1Name || p1Name === target) state.p1Index = 0;
+      if (!p2Name || p2Name === target) state.p2Index = Math.min(1, Math.max(0, state.participants.length - 1));
+    }
     function removePerson(group, idx) {
-      state[group].splice(idx, 1); sync();
+      const removed = state[group][idx]; state[group].splice(idx, 1);
+      if (group === 'participants' && removed?.name) purgeNameFromState(removed.name);
+      sync();
     }
     function addParejasPerson(roleKey) {
       const el = document.getElementById(roleKey === 'leaders' ? 'sl-new-name' : 'sf-new-name');
       const name = el.value.trim(); if (!name) return;
-      state.salsa[roleKey].push({ id: uid(), name }); el.value = ''; sync();
+      state.salsa[roleKey].push({ id:uid(), name }); el.value = ''; sync();
     }
     function renameParejasPerson(roleKey, idx, rawNewName) {
-      const newName = String(rawNewName || '').trim();
-      const oldName = state.salsa[roleKey][idx]?.name || '';
+      const newName = String(rawNewName || '').trim(), oldName = state.salsa[roleKey][idx]?.name || '';
       if (!newName) { renderControl(); return; }
       state.salsa[roleKey][idx].name = newName;
       if (oldName && !sameName(oldName, newName)) {
@@ -853,55 +1054,142 @@
           if (sameName(m.coupleA?.[prop], oldName)) m.coupleA[prop] = newName;
           if (sameName(m.coupleB?.[prop], oldName)) m.coupleB[prop] = newName;
         }));
-        if (sameName(state.salsa.activeMatch?.coupleA?.[prop], oldName)) state.salsa.activeMatch.coupleA[prop] = newName;
-        if (sameName(state.salsa.activeMatch?.coupleB?.[prop], oldName)) state.salsa.activeMatch.coupleB[prop] = newName;
+        const am = state.salsa.activeMatch;
+        if (am) { if (sameName(am.coupleA?.[prop], oldName)) am.coupleA[prop] = newName; if (sameName(am.coupleB?.[prop], oldName)) am.coupleB[prop] = newName; }
+        if (Array.isArray(state.repechaje?.dancers)) state.repechaje.dancers = state.repechaje.dancers.map(n => sameName(n, oldName) ? newName : n);
         if (sameName(state.salsa.winner?.[prop], oldName)) state.salsa.winner[prop] = newName;
+        if (roleKey === 'leaders' && Array.isArray(state.raffle?.leadersPool)) state.raffle.leadersPool = state.raffle.leadersPool.map(n => sameName(n, oldName) ? newName : n);
+        if (roleKey === 'followers' && Array.isArray(state.raffle?.followersPool)) state.raffle.followersPool = state.raffle.followersPool.map(n => sameName(n, oldName) ? newName : n);
       }
       sync();
     }
     function removeParejasPerson(roleKey, idx) { state.salsa[roleKey].splice(idx, 1); sync(); }
 
-    function buildRosterOptionsHTML(list, selectedName, placeholder = '— Elegir bailarín —') {
-      const opts = [`<option value="">${placeholder}</option>`];
-      (list || []).forEach(p => {
-        const sel = sameName(p.name, selectedName) ? 'selected' : '';
-        opts.push(`<option value="${escapeHtml(p.name)}" ${sel}>${escapeHtml(p.name)}</option>`);
+    function openDancerPicker(title, optionsList, onSelect) {
+      document.getElementById('picker-title').textContent = title; pickerCallback = onSelect;
+      const box = document.getElementById('picker-options');
+      if (!optionsList.length) box.innerHTML = `<div class="hint">No hay bailarines cargados en la sección Bailarines.</div>`;
+      else box.innerHTML = `<button class="picker-opt-btn" style="border-color:rgba(255,59,107,0.45);color:var(--red);" onclick="chooseDancerOption('')">✕ Dejar vacío</button>` +
+        optionsList.map(n => `<button class="picker-opt-btn" onclick="chooseDancerOption('${escapeHtml(n).replace(/'/g,"\\'")}')">${escapeHtml(n)}</button>`).join('');
+      document.getElementById('dancer-picker-modal').classList.add('open');
+    }
+    function chooseDancerOption(name) { const cb = pickerCallback; closeDancerPicker(); if (cb) cb(name); }
+    function closeDancerPicker() { document.getElementById('dancer-picker-modal').classList.remove('open'); pickerCallback = null; }
+
+    function pickBracket1v1Dancer(ri, mi, key) {
+      openDancerPicker('Elegir Participante (1 vs 1)', (state.participants || []).map(p => p.name).filter(Boolean), (chosen) => {
+        const m = state.bracket[ri]?.matches[mi]; if (!m) return;
+        m[key] = chosen;
+        if ((m.winner === 0 || m.winner === 1) && state.bracket[ri + 1]) {
+          const winName = m.winner === 0 ? m.p1 : m.p2;
+          const nextIdx = Math.floor(mi / 2);
+          if (mi % 2 === 0) state.bracket[ri + 1].matches[nextIdx].p1 = winName;
+          else state.bracket[ri + 1].matches[nextIdx].p2 = winName;
+        }
+        sync();
       });
-      return opts.join('');
+    }
+    function pickBracketParejasDancer(ri, mi, side, role) {
+      const options = (role === 'leader' ? state.salsa.leaders : state.salsa.followers).map(p => p.name).filter(Boolean);
+      openDancerPicker(role === 'leader' ? 'Elegir Líder' : 'Elegir Follower', options, (chosen) => {
+        const m = state.salsa.rounds[ri]?.matches[mi]; if (!m || !m[side]) return;
+        m[side][role] = chosen;
+        sync();
+      });
     }
 
-    function setBracket1v1Slot(ri, mi, key, name) {
-      const m = state.bracket[ri]?.matches[mi]; if (!m) return;
-      m[key] = name; sync();
-    }
-    function setBracketParejasSlot(ri, mi, side, role, name) {
-      const m = state.salsa.rounds[ri]?.matches[mi]; if (!m || !m[side]) return;
-      m[side][role] = name; sync();
+    /* ==================== AGREGAR CONTRINCANTE EN PASE DIRECTO (BYE) ==================== */
+    function enableByeOpponent(ri, mi) {
+      const isParejas = state.mode === 'salsa';
+      if (!isParejas) {
+        const m = state.bracket[ri]?.matches[mi]; if (!m) return;
+        clearPropagatedSlot(ri, mi);
+        m.bye = false;
+        m.winner = null;
+        m.p2 = '';
+        sel1v1Round = ri; sel1v1Duel = mi;
+      } else {
+        const m = state.salsa.rounds[ri]?.matches[mi]; if (!m) return;
+        m.bye = false;
+        m.winnerLeader = null;
+        m.winnerFollower = null;
+        m.coupleB = { leader: '', follower: '' };
+        selParejasRound = ri; selParejasDuel = mi;
+      }
+      syncCurrentMatchRef();
+      sync();
     }
 
+    /* ==================== CORONAR (SELECTOR + BOTÓN NUEVO) ==================== */
+    function toggleCrownCustom(key) {
+      crownCustomMode[key] = !crownCustomMode[key];
+      const map = { '1v1':['crown-1v1-pick-row','crown-1v1-custom-row'], 'leader':['crown-l-pick-row','crown-l-custom-row'], 'follower':['crown-f-pick-row','crown-f-custom-row'] };
+      const [pickId, custId] = map[key];
+      document.getElementById(pickId).style.display = crownCustomMode[key] ? 'none' : 'flex';
+      document.getElementById(custId).style.display = crownCustomMode[key] ? 'flex' : 'none';
+    }
+    function pickCrown1v1() {
+      openDancerPicker('Elegir Ganador (1 vs 1)', (state.participants || []).map(p => p.name).filter(Boolean), (chosen) => { crownPick1v1 = chosen; renderCrownButtons(); });
+    }
+    function pickCrownParejas(role) {
+      const opts = (role === 'leader' ? state.salsa.leaders : state.salsa.followers).map(p => p.name).filter(Boolean);
+      openDancerPicker(role === 'leader' ? 'Elegir Mejor Líder' : 'Elegir Mejor Follower', opts, (chosen) => { if (role === 'leader') crownPickL = chosen; else crownPickF = chosen; renderCrownButtons(); });
+    }
+    function renderCrownButtons() {
+      const b1 = document.getElementById('crown-1v1-btn'); b1.textContent = crownPick1v1 || 'Tocar para elegir bailarín...'; b1.classList.toggle('empty', !crownPick1v1);
+      const bL = document.getElementById('crown-l-btn'); bL.textContent = crownPickL || 'Tocar para elegir Líder...'; bL.classList.toggle('empty', !crownPickL);
+      const bF = document.getElementById('crown-f-btn'); bF.textContent = crownPickF || 'Tocar para elegir Follower...'; bF.classList.toggle('empty', !crownPickF);
+    }
     function crownDirect() {
-      const name = document.getElementById('crown-name').value; if (!name) return;
-      state.winner = { name }; state.scene = 'winner'; fx('impact'); sync();
+      const n = crownCustomMode['1v1'] ? document.getElementById('crown-name').value.trim() : crownPick1v1.trim();
+      if (!n) return alert('Elegí un bailarín o escribí un nombre nuevo');
+      state.winner = { name:n }; state.scene = 'winner'; fx('impact'); sync();
     }
     function crownParejasDirect() {
-      const l = document.getElementById('crown-parejas-leader').value;
-      const f = document.getElementById('crown-parejas-follower').value;
-      if (!l || !f) return alert('Elegí Líder y Follower');
-      state.salsa.winner = { leader: l, follower: f }; state.scene = 'winner'; fx('impact'); sync();
-    }
-    function crownFromFinalParejas(btn) {
-      state.salsa.winner = { leader: btn.dataset.leader || '—', follower: btn.dataset.follower || '—' };
-      state.scene = 'winner'; fx('impact'); sync();
+      const l = crownCustomMode.leader ? document.getElementById('crown-parejas-leader').value.trim() : crownPickL.trim();
+      const f = crownCustomMode.follower ? document.getElementById('crown-parejas-follower').value.trim() : crownPickF.trim();
+      if (!l || !f) return alert('Elegí o escribí tanto al Líder como a la Follower ganadora');
+      state.salsa.winner = { leader:l, follower:f }; state.scene = 'winner'; fx('impact'); sync();
     }
 
-    /* ==================== RELOJ PRINCIPAL ==================== */
-    function getActiveTimerRef() { return state.mode === 'salsa' ? state.salsa.timer : state.timer; }
-    function setActiveTimerRef(t) { if (state.mode === 'salsa') state.salsa.timer = t; else state.timer = t; }
+    /* ==================== RELOJ (+ y - SEGUNDOS Y TURNOS) ==================== */
+    function setArenaContext(ctx) { state.arenaContext = ctx; sync(); }
+    function getActiveTimerRef() {
+      if (state.arenaContext === 'repechaje') return state.repechaje.timer;
+      if (state.arenaContext === 'generic') return state.genericTimer;
+      return state.mode === 'salsa' ? state.salsa.timer : state.timer;
+    }
+    function setActiveTimerRef(t) {
+      if (state.arenaContext === 'repechaje') state.repechaje.timer = t;
+      else if (state.arenaContext === 'generic') state.genericTimer = t;
+      else if (state.mode === 'salsa') state.salsa.timer = t;
+      else state.timer = t;
+    }
+    function getDefaultDurationForContext() {
+      if (state.arenaContext === 'repechaje') return 60;
+      if (state.arenaContext === 'generic') return 40;
+      return state.mode === 'salsa' ? 40 : 60;
+    }
+    function updateTimerDurationConfig(val) {
+      const dur = Math.max(5, Math.min(600, Number(val) || getDefaultDurationForContext())), t = getActiveTimerRef();
+      t.duration = dur; if (!t.running && t.turn === 1) t.remaining = dur; setActiveTimerRef(t); sync();
+    }
+    function updateTimerTurnsConfig(val) {
+      const t = getActiveTimerRef(); t.totalTurns = Math.max(1, Math.min(20, Number(val) || 4)); setActiveTimerRef(t); sync();
+    }
+    function stepTimerDuration(delta) {
+      const cur = Number(document.getElementById('t-dur').value) || getDefaultDurationForContext();
+      const next = Math.max(5, Math.min(600, cur + delta));
+      document.getElementById('t-dur').value = next; updateTimerDurationConfig(next);
+    }
+    function stepTimerTurns(delta) {
+      const cur = Number(document.getElementById('t-turns').value) || 4;
+      const next = Math.max(1, Math.min(20, cur + delta));
+      document.getElementById('t-turns').value = next; updateTimerTurnsConfig(next);
+    }
     function resolveEffectiveTimer(t) {
-      const dur = t.duration || (state.mode === 'salsa' ? 40 : 60);
-      const turns = t.totalTurns || 4;
-      let turn = t.turn || 1;
-      let sec = t.remaining ?? dur;
+      const dur = t.duration || getDefaultDurationForContext(), turns = t.totalTurns || 4;
+      let turn = t.turn || 1, sec = t.remaining ?? dur;
       if (t.running && t.endAt) {
         let diff = Math.ceil((t.endAt - serverNow()) / 1000);
         while (diff <= 0 && turn < turns) { turn++; diff += dur; }
@@ -910,189 +1198,182 @@
       return { dur, turns, turn, sec };
     }
     function startAutoTimer() {
-      const dur = Math.max(5, +document.getElementById('t-dur').value || 60);
-      const turns = Math.max(1, +document.getElementById('t-turns').value || 4);
-      setActiveTimerRef({ duration: dur, remaining: dur, turn: 1, totalTurns: turns, running: true, endAt: serverNow() + dur * 1000 });
-      if (state.scene !== 'generic') state.scene = 'vs';
-      sync();
+      const t = getActiveTimerRef(), dur = Math.max(5, +document.getElementById('t-dur').value || t.duration || getDefaultDurationForContext());
+      const turns = Math.max(1, +document.getElementById('t-turns').value || t.totalTurns || 4);
+      setActiveTimerRef({ ...t, duration:dur, remaining:dur, turn:1, totalTurns:turns, running:true, endAt:serverNow() + dur * 1000 });
+      state.scene = 'vs'; sync();
     }
     function pauseTimer() {
-      const t = getActiveTimerRef();
-      const { dur, turns, turn, sec } = resolveEffectiveTimer(t);
-      setActiveTimerRef({ ...t, duration: dur, totalTurns: turns, turn, remaining: sec, running: false, endAt: null });
-      sync();
+      const t = getActiveTimerRef(), { dur, turns, turn, sec } = resolveEffectiveTimer(t);
+      setActiveTimerRef({ ...t, duration:dur, totalTurns:turns, turn, remaining:sec, running:false, endAt:null }); sync();
     }
     function resumeTimer() {
       const t = getActiveTimerRef();
-      const dur = Math.max(5, +document.getElementById('t-dur').value || t.duration || 60);
-      const turns = Math.max(1, +document.getElementById('t-turns').value || t.totalTurns || 4);
-      const rem = (t.remaining && t.remaining > 0) ? t.remaining : dur;
-      setActiveTimerRef({ ...t, duration: dur, totalTurns: turns, remaining: rem, running: true, endAt: serverNow() + rem * 1000 });
-      if (state.scene !== 'generic') state.scene = 'vs';
-      sync();
+      if (t.running && t.endAt) { state.scene = 'vs'; sync(); return; }
+      const dur = t.duration || getDefaultDurationForContext(), turns = t.totalTurns || 4, curTurn = t.turn || 1;
+      const rem = (typeof t.remaining === 'number' && t.remaining > 0) ? t.remaining : 0;
+      if (rem <= 0) return showToast('El turno terminó. Tocá Sig. o Rein.');
+      setActiveTimerRef({ ...t, duration:dur, totalTurns:turns, turn:curTurn, remaining:rem, running:true, endAt:serverNow() + rem * 1000 });
+      state.scene = 'vs'; sync();
     }
     function nextTurn() {
-      const t = getActiveTimerRef();
-      const dur = Math.max(5, +document.getElementById('t-dur').value || t.duration || 60);
-      const turns = Math.max(1, +document.getElementById('t-turns').value || t.totalTurns || 4);
-      const { turn: curTurn } = resolveEffectiveTimer(t);
-      if (curTurn < turns) setActiveTimerRef({ duration: dur, remaining: dur, turn: curTurn + 1, totalTurns: turns, running: true, endAt: serverNow() + dur * 1000 });
-      else setActiveTimerRef({ duration: dur, remaining: 0, turn: turns, totalTurns: turns, running: false, endAt: null });
-      fx('bolt'); sync();
+      const t = getActiveTimerRef(), dur = Math.max(5, +document.getElementById('t-dur').value || t.duration || getDefaultDurationForContext());
+      const turns = Math.max(1, +document.getElementById('t-turns').value || t.totalTurns || 4), { turn:curTurn } = resolveEffectiveTimer(t);
+      if (curTurn < turns) setActiveTimerRef({ ...t, duration:dur, remaining:dur, turn:curTurn + 1, totalTurns:turns, running:true, endAt:serverNow() + dur * 1000 });
+      else setActiveTimerRef({ ...t, duration:dur, remaining:0, turn:turns, totalTurns:turns, running:false, endAt:null });
+      state.scene = 'vs'; fx('bolt'); sync();
     }
     function resetTimer() {
-      const dur = Math.max(5, +document.getElementById('t-dur').value || 60);
-      const turns = Math.max(1, +document.getElementById('t-turns').value || 4);
-      setActiveTimerRef({ duration: dur, remaining: dur, turn: 1, totalTurns: turns, running: false, endAt: null });
+      const t = getActiveTimerRef(), dur = Math.max(5, +document.getElementById('t-dur').value || t.duration || getDefaultDurationForContext());
+      const turns = Math.max(1, +document.getElementById('t-turns').value || t.totalTurns || 4);
+      setActiveTimerRef({ ...t, duration:dur, remaining:dur, turn:1, totalTurns:turns, running:false, endAt:null }); sync();
+    }
+    function swapSides() {
+      if (state.arenaContext !== 'duel') return;
+      if (state.mode === '1v1') { const tmp = state.p1Index; state.p1Index = state.p2Index; state.p2Index = tmp; }
+      else { const tmp = { ...state.salsa.activeMatch.coupleA }; state.salsa.activeMatch.coupleA = { ...state.salsa.activeMatch.coupleB }; state.salsa.activeMatch.coupleB = tmp; }
       sync();
     }
-    function swapSides() { state.swapped = !state.swapped; sync(); }
-    function setStarter(side) { state.starter = side === 'right' ? 'right' : 'left'; sync(); }
-    function startGenericClock() { state.scene = 'generic'; sync(); }
+    function setFirstSide(side) {
+      if (state.arenaContext !== 'duel') return;
+      if (state.mode === '1v1') state.timer.firstSide = side === 'right' ? 'right' : 'left';
+      else state.salsa.timer.firstSide = side === 'right' ? 'B' : 'A';
+      sync();
+    }
 
-    /* ==================== REPECHAJE (INDEPENDIENTE) ==================== */
-    function getAllTournamentDancers() {
-      if (state.mode === 'salsa') return [...(state.salsa.leaders || []), ...(state.salsa.followers || [])];
-      return state.participants || [];
+    /* ==================== REPECHAJE ==================== */
+    function getAllTournamentDancerNames() {
+      if (state.mode === '1v1') return (state.participants || []).map(p => p.name).filter(Boolean);
+      return [...new Set([...(state.salsa.leaders || []).map(p => p.name), ...(state.salsa.followers || []).map(p => p.name)].filter(Boolean))];
     }
-    function setRepechajeCount(n) {
-      const rep = state.repechaje || makeDefaultRepechaje();
-      rep.count = n;
-      while (rep.dancers.length < n) rep.dancers.push('');
-      rep.dancers = rep.dancers.slice(0, n);
-      state.repechaje = rep;
-      sync();
+    function changeRepechajeCount(delta) {
+      let c = Math.max(2, Math.min(12, (state.repechaje.count || 3) + delta));
+      state.repechaje.count = c;
+      const arr = Array.isArray(state.repechaje.dancers) ? [...state.repechaje.dancers] : [];
+      while (arr.length < c) arr.push('');
+      if (arr.length > c) arr.length = c;
+      state.repechaje.dancers = arr; sync();
     }
-    function setRepechajeDancer(idx, name) {
-      if (!state.repechaje) state.repechaje = makeDefaultRepechaje();
-      state.repechaje.dancers[idx] = name;
-      sync();
+    function pickRepechajeDancer(idx) {
+      openDancerPicker(`Elegir Bailarín #${idx + 1} (Repechaje)`, getAllTournamentDancerNames(), (chosen) => { state.repechaje.dancers[idx] = chosen; sync(); });
     }
-    function repStart() {
-      const dur = Math.max(5, +document.getElementById('rep-dur').value || 45);
-      const turns = Math.max(1, +document.getElementById('rep-turns').value || 4);
-      state.repechaje.timer = { duration: dur, remaining: dur, turn: 1, totalTurns: turns, running: true, endAt: serverNow() + dur * 1000 };
-      state.scene = 'repechaje'; sync();
-    }
-    function repPause() {
-      const t = state.repechaje.timer;
-      const { dur, turns, turn, sec } = resolveEffectiveTimer(t);
-      state.repechaje.timer = { ...t, duration: dur, totalTurns: turns, turn, remaining: sec, running: false, endAt: null };
-      sync();
-    }
-    function repResume() {
-      const t = state.repechaje.timer;
-      const dur = Math.max(5, +document.getElementById('rep-dur').value || t.duration || 45);
-      const turns = Math.max(1, +document.getElementById('rep-turns').value || t.totalTurns || 4);
-      const rem = (t.remaining && t.remaining > 0) ? t.remaining : dur;
-      state.repechaje.timer = { ...t, duration: dur, totalTurns: turns, remaining: rem, running: true, endAt: serverNow() + rem * 1000 };
-      state.scene = 'repechaje'; sync();
-    }
-    function repNextTurn() {
-      const t = state.repechaje.timer;
-      const dur = Math.max(5, +document.getElementById('rep-dur').value || t.duration || 45);
-      const turns = Math.max(1, +document.getElementById('rep-turns').value || t.totalTurns || 4);
-      const { turn: curTurn } = resolveEffectiveTimer(t);
-      if (curTurn < turns) state.repechaje.timer = { duration: dur, remaining: dur, turn: curTurn + 1, totalTurns: turns, running: true, endAt: serverNow() + dur * 1000 };
-      else state.repechaje.timer = { duration: dur, remaining: 0, turn: turns, totalTurns: turns, running: false, endAt: null };
-      fx('bolt'); sync();
-    }
-    function repReset() {
-      const dur = Math.max(5, +document.getElementById('rep-dur').value || 45);
-      const turns = Math.max(1, +document.getElementById('rep-turns').value || 4);
-      state.repechaje.timer = { duration: dur, remaining: dur, turn: 1, totalTurns: turns, running: false, endAt: null };
-      sync();
-    }
-    function showRepechajeScene() { state.scene = 'repechaje'; fx('bolt'); sync(); }
+    function sendRepechajeToVS() { state.arenaContext = 'repechaje'; state.scene = 'vs'; fx('bolt'); sync(); }
+    function goRepechajeToTimer() { state.arenaContext = 'repechaje'; sync(); goToTab('timer'); }
+    function showRepechajeDisplay() { state.arenaContext = 'repechaje'; state.scene = 'vs'; fx('bolt'); sync(); }
 
-    /* ==================== LLAVES 1v1 & PAREJAS ==================== */
+    /* ==================== MOSTRAR NEXT ESTRICTO ==================== */
+    function showNextAfterDuel(ri, mi) {
+      const isParejas = state.mode === 'salsa';
+      const rounds = isParejas ? (state.salsa.rounds || []) : (state.bracket || []);
+      const curMatch = rounds[ri]?.matches?.[mi];
+      if (!curMatch || !isDuelDone(curMatch, isParejas)) {
+        return showToast('Primero elegí el ganador con la copa 🏆');
+      }
+
+      // Calcular el duelo que corresponde en el presente (el primer duelo sin ganadores)
+      syncCurrentMatchRef(true);
+      const targetRi = state.currentMatchRef.roundIdx;
+      const targetMi = state.currentMatchRef.matchIdx;
+
+      if (isParejas) { selParejasRound = targetRi; selParejasDuel = targetMi; }
+      else { sel1v1Round = targetRi; sel1v1Duel = targetMi; }
+
+      state.scene = 'next';
+      fx('bolt');
+      sync();
+    }
+
+    /* ==================== LLAVES 1 VS 1 ==================== */
     function select1v1Round(ri) { sel1v1Round = ri; sel1v1Duel = 0; renderControl(); }
     function select1v1Duel(mi) { sel1v1Duel = mi; renderControl(); }
-
     function runRaffle() {
       if (state.participants.length < 2) return alert('Agrega al menos 2 participantes');
-      clearTimeout(raffleTimeout);
-      state.scene = 'raffle';
-      state.raffle = { running: true, endsAt: serverNow() + 5000, mode: '1v1' };
-      sync();
+      clearTimeout(raffleTimeout); state.scene = 'raffle'; state.raffle = { running:true, endsAt:serverNow() + 5000, mode:'1v1' }; sync();
       raffleTimeout = setTimeout(() => {
         const pool = [...state.participants].sort(() => Math.random() - 0.5).map(p => p.name);
-        if (pool.length % 2 === 1) pool.push(pool[pool.length - 1]);
         const matches = [];
-        for (let i = 0; i < pool.length; i += 2) matches.push({ p1: pool[i], p2: pool[i+1], winner: null });
-        const rounds = [{ name: 'Ronda 1', matches }];
+        for (let i = 0; i < pool.length; i += 2) {
+          if (i + 1 < pool.length) matches.push({ p1:pool[i], p2:pool[i+1], bye:false, winner:null });
+          else matches.push({ p1:pool[i], p2:'', bye:true, winner:0 }); // Impar -> PASE DIRECTO real
+        }
+        const rounds = [{ name: matches.length === 1 ? 'Gran Final' : 'Ronda 1', matches }];
         let count = Math.ceil(matches.length / 2), r = 2;
         while (matches.length > 1 && count >= 1) {
-          rounds.push({ name: count === 1 ? 'Gran Final' : `Ronda ${r}`, matches: Array.from({ length: count }, () => ({ p1: '', p2: '', winner: null })) });
+          rounds.push({ name:count === 1 ? 'Gran Final' : `Ronda ${r}`, matches:Array.from({ length:count }, () => ({ p1:'', p2:'', bye:false, winner:null })) });
           if (count === 1) break; count = Math.ceil(count / 2); r++;
         }
+        // Propagar cualquier BYE de Ronda 1 hacia Ronda 2
+        if (rounds[1]) {
+          matches.forEach((m, mi) => {
+            if (m.bye && m.winner === 0) {
+              const nextIdx = Math.floor(mi / 2);
+              if (mi % 2 === 0) rounds[1].matches[nextIdx].p1 = m.p1;
+              else rounds[1].matches[nextIdx].p2 = m.p1;
+            }
+          });
+        }
         state.bracket = rounds; sel1v1Round = 0; sel1v1Duel = 0;
-        state.raffle = { running: false, endsAt: null }; state.scene = 'bracket'; fx('impact'); sync();
+        syncCurrentMatchRef(true);
+        state.raffle = { running:false, endsAt:null }; state.scene = 'bracket'; fx('impact'); sync();
       }, 5450);
     }
-
     function clearPropagatedSlot(ri, mi) {
       const m = state.bracket[ri]?.matches[mi]; if (!m) return;
       const prevWinner = m.winner === 0 ? m.p1 : (m.winner === 1 ? m.p2 : '');
       if (state.bracket[ri + 1]) {
         const nextIdx = Math.floor(mi / 2), nextMatch = state.bracket[ri + 1].matches[nextIdx];
-        if (nextMatch) {
-          if (mi % 2 === 0) nextMatch.p1 = ''; else nextMatch.p2 = '';
-          if (nextMatch.winner !== null) { nextMatch.winner = null; clearPropagatedSlot(ri + 1, nextIdx); }
-        }
-      } else if (prevWinner && state.winner?.name === prevWinner) state.winner = { name: '—' };
+        if (nextMatch) { if (mi % 2 === 0) nextMatch.p1 = ''; else nextMatch.p2 = ''; if (nextMatch.winner === 0 || nextMatch.winner === 1) { nextMatch.winner = null; clearPropagatedSlot(ri + 1, nextIdx); } }
+      } else if (prevWinner && state.winner?.name === prevWinner) state.winner = { name:'—' };
     }
     function pickBracketWinner(ri, mi, side) {
       const m = state.bracket[ri].matches[mi]; clearPropagatedSlot(ri, mi); m.winner = side;
       const winName = side === 0 ? m.p1 : m.p2;
-      if (state.bracket[ri + 1]) {
-        const nextIdx = Math.floor(mi / 2);
-        if (mi % 2 === 0) state.bracket[ri + 1].matches[nextIdx].p1 = winName;
-        else state.bracket[ri + 1].matches[nextIdx].p2 = winName;
-      } else state.winner = { name: winName };
+      if (state.bracket[ri + 1]) { const nextIdx = Math.floor(mi / 2); if (mi % 2 === 0) state.bracket[ri + 1].matches[nextIdx].p1 = winName; else state.bracket[ri + 1].matches[nextIdx].p2 = winName; }
+      else state.winner = { name:winName };
+      syncCurrentMatchRef();
       sync();
     }
-    function cancelBracketWinner(ri, mi) { const m = state.bracket[ri].matches[mi]; clearPropagatedSlot(ri, mi); m.winner = null; sync(); }
+    function cancelBracketWinner(ri, mi) {
+      const m = state.bracket[ri].matches[mi];
+      clearPropagatedSlot(ri, mi); m.winner = null;
+      syncCurrentMatchRef();
+      sync();
+    }
     function sendMatchToVS(ri, mi) {
       const m = state.bracket[ri]?.matches[mi]; if (!m) return;
-      const i1 = state.participants.findIndex(p => sameName(p.name, m.p1));
-      const i2 = state.participants.findIndex(p => sameName(p.name, m.p2));
+      const i1 = state.participants.findIndex(p => sameName(p.name, m.p1)), i2 = state.participants.findIndex(p => sameName(p.name, m.p2));
       if (i1 >= 0) state.p1Index = i1; if (i2 >= 0) state.p2Index = i2;
-      state.swapped = false; state.scene = 'vs'; fx('bolt'); sync();
+      state.arenaContext = 'duel';
+      syncCurrentMatchRef();
+      state.scene = 'vs'; fx('bolt'); sync();
+    }
+    function goDuelToTimer(ri, mi) {
+      state.arenaContext = 'duel';
+      syncCurrentMatchRef();
+      sync(); goToTab('timer');
     }
 
+    /* ==================== LLAVES PAREJAS ==================== */
     function selectParejasRound(ri) { selParejasRound = ri; selParejasDuel = 0; renderControl(); }
     function selectParejasDuel(mi) { selParejasDuel = mi; renderControl(); }
-    function shuffleArray(arr) {
-      const c = [...arr];
-      for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
-      return c;
-    }
+    function shuffleArray(arr) { const c = [...arr]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
     function getParejasRoundAdvancers(round) {
       const advLeaders = [], advFollowers = []; let pending = 0;
       (round?.matches || []).forEach(m => {
-        if (m.bye) {
-          if (m.coupleA?.leader) advLeaders.push(m.coupleA.leader);
-          if (m.coupleA?.follower) advFollowers.push(m.coupleA.follower);
-        } else {
-          if (m.winnerLeader === 'A') advLeaders.push(m.coupleA.leader);
-          else if (m.winnerLeader === 'B') advLeaders.push(m.coupleB.leader);
-          else pending++;
-          if (m.winnerFollower === 'A') advFollowers.push(m.coupleA.follower);
-          else if (m.winnerFollower === 'B') advFollowers.push(m.coupleB.follower);
-          else pending++;
+        if (m.bye) { if (m.coupleA?.leader) advLeaders.push(m.coupleA.leader); if (m.coupleA?.follower) advFollowers.push(m.coupleA.follower); }
+        else {
+          if (m.winnerLeader === 'A') advLeaders.push(m.coupleA.leader); else if (m.winnerLeader === 'B') advLeaders.push(m.coupleB.leader); else pending++;
+          if (m.winnerFollower === 'A') advFollowers.push(m.coupleA.follower); else if (m.winnerFollower === 'B') advFollowers.push(m.coupleB.follower); else pending++;
         }
       });
       return { advLeaders, advFollowers, pending };
     }
-    function buildParejasRoundMatches(leadersPool, followersPool) {
-      const ls = shuffleArray(leadersPool), fs = shuffleArray(followersPool);
-      const count = Math.min(ls.length, fs.length), couples = [];
-      for (let i = 0; i < count; i++) couples.push({ leader: ls[i], follower: fs[i] });
-      const matches = [];
+    function buildParejasRoundMatches(lPool, fPool) {
+      const ls = shuffleArray(lPool), fs = shuffleArray(fPool), n = Math.min(ls.length, fs.length), couples = [], matches = [];
+      for (let i = 0; i < n; i++) couples.push({ leader:ls[i], follower:fs[i] });
       for (let i = 0; i < couples.length; i += 2) {
-        if (i + 1 < couples.length) matches.push({ id: uid(), coupleA: couples[i], coupleB: couples[i + 1], bye: false, winnerLeader: null, winnerFollower: null });
-        else matches.push({ id: uid(), coupleA: couples[i], coupleB: { leader: '', follower: '' }, bye: true, winnerLeader: 'A', winnerFollower: 'A' });
+        if (i + 1 < couples.length) matches.push({ id:uid(), coupleA:couples[i], coupleB:couples[i + 1], bye:false, winnerLeader:null, winnerFollower:null });
+        else matches.push({ id:uid(), coupleA:couples[i], coupleB:{ leader:'', follower:'' }, bye:true, winnerLeader:'A', winnerFollower:'A' });
       }
       return matches;
     }
@@ -1101,28 +1382,27 @@
       if (isFirstRound) {
         lPool = state.salsa.leaders.map(x => x.name.trim()).filter(Boolean);
         fPool = state.salsa.followers.map(x => x.name.trim()).filter(Boolean);
-        if (lPool.length < 2 || fPool.length < 2) return alert('Necesitás al menos 2 Líderes y 2 Followers.');
-        if (lPool.length !== fPool.length) return alert(`Debe haber igual cantidad de Líderes (${lPool.length}) y Followers (${fPool.length}).`);
-        if (state.salsa.rounds.length > 0 && !confirm('¿Reiniciar todo el torneo de Parejas?')) return;
+        if (lPool.length < 2 || fPool.length < 2) return alert('Necesitás al menos 2 Líderes y 2 Followers para sortear.');
+        if (lPool.length !== fPool.length) return alert(`Debe haber la misma cantidad de Líderes (${lPool.length}) y Followers (${fPool.length}).`);
+        if (state.salsa.rounds.length > 0 && !confirm('¿Reiniciar todo el torneo de Parejas y sortear Ronda 1 desde cero?')) return;
       } else {
-        const lastRound = state.salsa.rounds[state.salsa.rounds.length - 1];
-        const { advLeaders, advFollowers, pending } = getParejasRoundAdvancers(lastRound);
-        if (pending > 0) return alert('Faltan ganadores por elegir.');
+        const lastRound = state.salsa.rounds[state.salsa.rounds.length - 1], { advLeaders, advFollowers, pending } = getParejasRoundAdvancers(lastRound);
+        if (pending > 0) return alert('Todavía faltan ganadores por elegir en la ronda actual.');
+        if (advLeaders.length < 2 || advFollowers.length < 2 || advLeaders.length !== advFollowers.length) return alert('Clasificados insuficientes o desbalanceados.');
         lPool = advLeaders; fPool = advFollowers; roundNum = state.salsa.rounds.length + 1;
       }
-      const roundName = lPool.length === 2 ? `Ronda ${roundNum} — Gran Final` : `Ronda ${roundNum}`;
-      clearTimeout(raffleTimeout);
-      state.scene = 'raffle';
-      state.raffle = { running: true, endsAt: serverNow() + 5000, mode: 'salsa', roundName: `SORTEO ${roundName.toUpperCase()}`, leadersPool: lPool, followersPool: fPool };
+      const isFinal = lPool.length === 2, roundName = isFinal ? `Ronda ${roundNum} — Gran Final` : `Ronda ${roundNum}`;
+      clearTimeout(raffleTimeout); state.scene = 'raffle';
+      state.raffle = { running:true, endsAt:serverNow() + 5000, mode:'salsa', roundName:`SORTEO ${roundName.toUpperCase()}`, leadersPool:lPool, followersPool:fPool };
       sync();
       raffleTimeout = setTimeout(() => {
-        const matches = buildParejasRoundMatches(lPool, fPool);
-        const newRound = { name: roundName, matches };
-        if (isFirstRound) { state.salsa.rounds = [newRound]; state.salsa.winner = { leader: '—', follower: '—' }; }
+        const matches = buildParejasRoundMatches(lPool, fPool), newRound = { name:roundName, matches };
+        if (isFirstRound) { state.salsa.rounds = [newRound]; state.salsa.winner = { leader:'—', follower:'—' }; }
         else state.salsa.rounds.push(newRound);
         selParejasRound = state.salsa.rounds.length - 1; selParejasDuel = 0;
-        if (matches[0] && !matches[0].bye) state.salsa.activeMatch = { coupleA: { ...matches[0].coupleA }, coupleB: { ...matches[0].coupleB } };
-        state.raffle = { running: false, endsAt: null }; state.scene = 'bracket'; fx('impact'); sync();
+        syncCurrentMatchRef(true);
+        if (matches[0] && !matches[0].bye) state.salsa.activeMatch = { coupleA:{ ...matches[0].coupleA }, coupleB:{ ...matches[0].coupleB } };
+        state.raffle = { running:false, endsAt:null }; state.scene = 'bracket'; fx('impact'); sync();
       }, 5450);
     }
     function pickParejasWinner(ri, mi, role, side) {
@@ -1131,30 +1411,35 @@
       const lastRound = state.salsa.rounds[state.salsa.rounds.length - 1];
       if (ri === state.salsa.rounds.length - 1 && lastRound.matches.length === 1) {
         const { advLeaders, advFollowers, pending } = getParejasRoundAdvancers(lastRound);
-        if (pending === 0 && advLeaders.length === 1 && advFollowers.length === 1) state.salsa.winner = { leader: advLeaders[0], follower: advFollowers[0] };
+        if (pending === 0 && advLeaders.length === 1 && advFollowers.length === 1) state.salsa.winner = { leader:advLeaders[0], follower:advFollowers[0] };
       }
+      syncCurrentMatchRef();
       sync();
     }
     function sendParejasMatchToVS(ri, mi) {
       const m = state.salsa.rounds[ri]?.matches[mi]; if (!m || m.bye) return;
-      state.salsa.activeMatch = { coupleA: { ...m.coupleA }, coupleB: { ...m.coupleB } };
+      state.salsa.activeMatch = { coupleA:{ leader:m.coupleA.leader, follower:m.coupleA.follower }, coupleB:{ leader:m.coupleB.leader, follower:m.coupleB.follower } };
       const dur = Math.max(5, +(state.salsa.timer?.duration || 40));
-      state.salsa.timer = { duration: dur, remaining: dur, turn: 1, totalTurns: 4, running: false, endAt: null };
-      state.swapped = false; state.scene = 'vs'; fx('bolt'); sync();
+      state.salsa.timer = { ...state.salsa.timer, duration:dur, remaining:dur, turn:1, totalTurns:4, running:false, endAt:null };
+      state.arenaContext = 'duel';
+      syncCurrentMatchRef();
+      state.scene = 'vs'; fx('bolt'); sync();
     }
     function undoLastParejasRound() {
-      if (!state.salsa.rounds.length || !confirm('¿Borrar la última ronda?')) return;
-      state.salsa.rounds.pop(); selParejasRound = Math.max(0, state.salsa.rounds.length - 1); selParejasDuel = 0; sync();
+      if (!state.salsa.rounds.length || !confirm('¿Borrar la última ronda sorteada?')) return;
+      state.salsa.rounds.pop(); selParejasRound = Math.max(0, state.salsa.rounds.length - 1); selParejasDuel = 0;
+      syncCurrentMatchRef(true);
+      sync();
     }
     function showWinnerScreen() { state.scene = 'winner'; fx('impact'); sync(); }
-    function setExact(en) { state.screen = { exactMode: en, w: +document.getElementById('cfg-w').value || 1280, h: +document.getElementById('cfg-h').value || 720 }; sync(); }
+    function setExact(en) { state.screen = { exactMode:en, w:+document.getElementById('cfg-w').value || 1280, h:+document.getElementById('cfg-h').value || 720 }; sync(); }
 
-    /* ==================== RENDER ==================== */
+    /* ==================== RENDER CONTROL ==================== */
     function renderPersonList(group, elId) {
       document.getElementById(elId).innerHTML = state[group].map((p, i) => `
         <div class="person-row">
           <input value="${escapeHtml(p.name)}" onchange="renamePerson('${group}',${i},this.value);" />
-          <button class="icon-btn btn-gold" onclick="copyName('${escapeHtml(p.name).replace(/&#39;/g, "\\'")}')" title="Copiar nombre">📄</button>
+          ${group === 'participants' ? `<button class="icon-btn btn-dark" title="Copiar" onclick="copyDancerName('${escapeHtml(p.name).replace(/'/g,"\\'")}')">📋</button>` : ''}
           <button class="icon-btn btn-red" onclick="removePerson('${group}',${i})">🗑️</button>
         </div>`).join('');
     }
@@ -1162,256 +1447,332 @@
       document.getElementById(elId).innerHTML = state.salsa[roleKey].map((p, i) => `
         <div class="person-row">
           <input value="${escapeHtml(p.name)}" onchange="renameParejasPerson('${roleKey}',${i},this.value);" />
-          <button class="icon-btn btn-gold" onclick="copyName('${escapeHtml(p.name).replace(/&#39;/g, "\\'")}')" title="Copiar nombre">📄</button>
+          <button class="icon-btn btn-dark" title="Copiar" onclick="copyDancerName('${escapeHtml(p.name).replace(/'/g,"\\'")}')">📋</button>
           <button class="icon-btn btn-red" onclick="removeParejasPerson('${roleKey}',${i})">🗑️</button>
         </div>`).join('');
     }
     function renderTournamentList() {
-      const box = document.getElementById('tourney-list');
-      box.innerHTML = Object.entries(tournaments).map(([id, t]) => {
-        const isActive = String(id) === String(activeTournamentId);
-        const isP = t?.mode === 'salsa';
-        const cross = t?.salsa?.crossRule === 'L2F1' ? 'L2F1' : 'L1F2';
-        return `
-          <div class="tourney-item ${isActive ? 'active-t' : ''}">
-            <div class="t-head">
-              <div>
-                <div class="t-name">${escapeHtml(t?.tournamentName || `Torneo ${id}`)}</div>
-                <div class="t-meta">${t?.tournamentDate ? `📅 ${formatDateLabel(t.tournamentDate)}` : ''} ${isActive ? '• ACTIVO' : ''}</div>
+      document.getElementById('tourney-list').innerHTML = Object.entries(tournaments).map(([id, t]) => {
+        const isActive = String(id) === String(activeTournamentId), tName = t?.tournamentName || `Torneo ${id}`;
+        const tDate = formatDateLabel(t?.tournamentDate || ''), isParejasT = t?.mode === 'salsa';
+        const ruleLbl = t?.salsa?.crossRule === 'L2F1' ? 'L2+F1' : 'L1+F2';
+        return `<div class="tourney-item ${isActive ? 'active-t' : ''}">
+          <div class="t-top">
+            <div class="t-info">
+              <div class="t-name">${escapeHtml(tName)}</div>
+              <div class="t-meta">
+                ${tDate ? `<span>📅 ${escapeHtml(tDate)}</span>` : ''}
+                ${isActive ? '<span class="t-badge">ACTIVO</span>' : ''}
+                <span class="t-mode-tag ${isParejasT ? 't-mode-par' : 't-mode-1v1'}">${isParejasT ? 'PAREJAS' : '1 VS 1'}</span>
               </div>
-              <span class="t-mode-big ${isP ? 'mparejas' : 'm1v1'}">${isP ? '💃 PAREJAS' : '🥊 1 VS 1'}</span>
             </div>
             <div class="t-actions">
-              ${isP ? `
-                <select onchange="changeTournamentCrossRule('${escapeHtml(id)}', this.value)" title="Regla de cruce Turno 3">
-                  <option value="L1F2" ${cross==='L1F2'?'selected':''}>T3: L1 + F2</option>
-                  <option value="L2F1" ${cross==='L2F1'?'selected':''}>T3: L2 + F1</option>
-                </select>` : ''}
+              ${isParejasT ? `<button class="rule-toggle-btn" title="Regla cruce Turno 3" onclick="toggleSavedTournamentRule('${escapeHtml(id)}')">${ruleLbl}</button>` : ''}
               ${!isActive ? `<button class="btn-blue" onclick="loadTournamentById('${escapeHtml(id)}')">Cargar</button>` : ''}
               <button class="btn-red" onclick="deleteTournamentById('${escapeHtml(id)}')">🗑️</button>
             </div>
-          </div>`;
+          </div>
+        </div>`;
       }).join('');
     }
 
     function updateTimerReadouts() {
-      const isP = state.mode === 'salsa';
-      const t = getActiveTimerRef();
-      const { turns, turn, sec } = resolveEffectiveTimer(t);
-      document.getElementById('live-turn-badge').textContent = `T${turn}/${turns}`;
+      const isParejas = state.mode === 'salsa', ctx = state.arenaContext || 'duel', t = getActiveTimerRef();
+      const { turns, turn, sec } = resolveEffectiveTimer(t), modTurn = ((turn - 1) % 4) + 1;
+      if (ctx === 'repechaje') {
+        document.getElementById('live-turn-badge').textContent = `REP T${turn}/${turns}`;
+        document.getElementById('parejas-turn-strip').style.display = 'block';
+        document.getElementById('parejas-turn-strip').textContent = '🔥 REPECHAJE — Bailan todos a la vez';
+      } else if (ctx === 'generic') {
+        document.getElementById('live-turn-badge').textContent = `GEN T${turn}/${turns}`;
+        document.getElementById('parejas-turn-strip').style.display = 'block';
+        document.getElementById('parejas-turn-strip').textContent = '⏱ RELOJ GENÉRICO (Sin bailarines)';
+      } else if (isParejas) {
+        const firstSide = state.salsa.timer?.firstSide === 'B' ? 'B' : 'A', crossRule = state.salsa.crossRule === 'L2F1' ? 'L2F1' : 'L1F2';
+        const am = state.salsa.activeMatch || {}, aL = am.coupleA?.leader || 'Líder A', aF = am.coupleA?.follower || 'Follower A', bL = am.coupleB?.leader || 'Líder B', bF = am.coupleB?.follower || 'Follower B';
+        let lbl = '', desc = '';
+        if (modTurn === 1) { lbl = firstSide === 'A' ? 'PAREJA A' : 'PAREJA B'; desc = firstSide === 'A' ? `▶ Turno 1: PAREJA A (${aL} & ${aF})` : `▶ Turno 1: PAREJA B (${bL} & ${bF})`; }
+        else if (modTurn === 2) { lbl = firstSide === 'A' ? 'PAREJA B' : 'PAREJA A'; desc = firstSide === 'A' ? `▶ Turno 2: PAREJA B (${bL} & ${bF})` : `▶ Turno 2: PAREJA A (${aL} & ${aF})`; }
+        else if (modTurn === 3) { lbl = crossRule === 'L1F2' ? 'CRUCE L1+S2' : 'CRUCE L2+S1'; desc = crossRule === 'L1F2' ? `▶ Turno 3 (L1+S2): ${aL} & ${bF}` : `▶ Turno 3 (L2+S1): ${bL} & ${aF}`; }
+        else { lbl = crossRule === 'L1F2' ? 'CRUCE L2+S1' : 'CRUCE L1+S2'; desc = crossRule === 'L1F2' ? `▶ Turno 4 (L2+S1): ${bL} & ${aF}` : `▶ Turno 4 (L1+S2): ${aL} & ${bF}`; }
+        document.getElementById('live-turn-badge').textContent = `T${turn}/${turns} • ${lbl}`;
+        document.getElementById('parejas-turn-strip').style.display = 'block';
+        document.getElementById('parejas-turn-strip').textContent = desc;
+      } else {
+        document.getElementById('live-turn-badge').textContent = `TURNO ${turn}/${turns}`;
+        document.getElementById('parejas-turn-strip').style.display = 'none';
+      }
       document.getElementById('mini-sec').textContent = String(sec).padStart(2, '0');
       document.getElementById('mini-status').textContent = t.running ? 'EN VIVO' : (sec === 0 ? 'FIN' : 'PAUSADO');
+    }
 
-      if (isP) {
-        const mod = ((turn - 1) % 4) + 1;
-        const crossL1F2 = state.salsa.crossRule !== 'L2F1';
-        const am = state.salsa.activeMatch || {};
-        const aL = am.coupleA?.leader || 'L1', aF = am.coupleA?.follower || 'F1';
-        const bL = am.coupleB?.leader || 'L2', bF = am.coupleB?.follower || 'F2';
-        document.getElementById('parejas-turn-strip').textContent =
-          mod === 1 ? `▶ Turno 1: PAREJA A (${aL} & ${aF})` :
-          mod === 2 ? `▶ Turno 2: PAREJA B (${bL} & ${bF})` :
-          mod === 3 ? (crossL1F2 ? `▶ Turno 3: CRUCE (${aL} & ${bF})` : `▶ Turno 3: CRUCE (${bL} & ${aF})`) :
-                      (crossL1F2 ? `▶ Turno 4: CRUCE (${bL} & ${aF})` : `▶ Turno 4: CRUCE (${aL} & ${bF})`);
-      }
-
-      const rt = state.repechaje?.timer || makeDefaultRepechaje().timer;
-      const effR = resolveEffectiveTimer(rt);
-      document.getElementById('rep-mini-sec').textContent = String(effR.sec).padStart(2, '0');
-      document.getElementById('rep-mini-status').textContent = rt.running ? 'EN VIVO' : (effR.sec === 0 ? 'FIN' : 'PAUSADO');
-      document.getElementById('rep-turn-badge').textContent = `T${effR.turn}/${effR.turns}`;
+    function getStatusBadgeInfo(ri, mi, m, isParejas, pendingObj) {
+      if (isDuelDone(m, isParejas)) return { cls: 'ads-done', text: '✓ REALIZADO' };
+      if (pendingObj && pendingObj.ri === ri && pendingObj.mi === mi) return { cls: 'ads-pend', text: '▶ EN CURSO' };
+      return { cls: 'ads-wait', text: '⏳ A REALIZAR' };
     }
 
     function renderBracket1v1UI() {
-      const rounds = state.bracket || [];
-      const selBox = document.getElementById('bracket-1v1-selectors');
-      const cardBox = document.getElementById('bracket-1v1-active');
+      const rounds = state.bracket || [], selBox = document.getElementById('bracket-1v1-selectors'), cardBox = document.getElementById('bracket-1v1-active');
+      const currBtn = document.getElementById('btn-set-curr-1v1');
       if (!rounds.length) {
-        selBox.innerHTML = ''; cardBox.innerHTML = '<div class="hint">Todavía no se sortearon llaves 1 vs 1.</div>'; return;
+        if (currBtn) { currBtn.disabled = true; currBtn.className = 'act btn-blue'; currBtn.textContent = '🎯 Elegir actual'; }
+        selBox.innerHTML = ''; cardBox.innerHTML = '<div class="hint" style="margin-top:10px">Todavía no se sortearon llaves 1 vs 1.</div>'; return;
       }
-      if (sel1v1Round === null || sel1v1Round >= rounds.length) sel1v1Round = rounds.length - 1;
+      const pendingObj = getFirstPendingDuel(false);
+      if (sel1v1Round === null || sel1v1Round >= rounds.length) sel1v1Round = pendingObj ? pendingObj.ri : rounds.length - 1;
       const ri = Math.max(0, sel1v1Round), round = rounds[ri], matches = round.matches || [];
       if (sel1v1Duel >= matches.length) sel1v1Duel = 0;
       const mi = Math.max(0, sel1v1Duel), m = matches[mi], isFinal = ri === rounds.length - 1;
+      const curRef = state.currentMatchRef || {};
+      const isCurRefHere = curRef.mode === '1v1' && Number(curRef.roundIdx) === ri && Number(curRef.matchIdx) === mi;
+      if (currBtn) {
+        currBtn.disabled = !m;
+        currBtn.className = 'act ' + (isCurRefHere ? 'btn-ok' : 'btn-blue');
+        currBtn.textContent = isCurRefHere ? '✅ Duelo actual' : '🎯 Elegir actual';
+      }
 
-      selBox.innerHTML = `
-        <div class="round-tabs-row">${rounds.map((r, i) => `<button class="round-tab-btn ${i===ri?'active':''}" onclick="select1v1Round(${i})">${escapeHtml(r.name)}</button>`).join('')}</div>
-        <div class="duel-tabs-row">${matches.map((dm, i) => `<button class="duel-tab-btn ${dm.winner!==null?'done':''} ${i===mi?'active':''}" onclick="select1v1Duel(${i})">R${ri+1} D${i+1}${dm.winner!==null?' ✓':''}</button>`).join('')}</div>`;
+      selBox.innerHTML = `<div class="round-tabs-row">${rounds.map((r,idx)=>`<button class="round-tab-btn ${idx===ri?'active':''}" onclick="select1v1Round(${idx})">${escapeHtml(r.name)}</button>`).join('')}</div>
+        <div class="duel-tabs-row">${matches.map((dm,idx)=>{ const d=isDuelDone(dm,false); const isC=(curRef.mode==='1v1'&&Number(curRef.roundIdx)===ri&&Number(curRef.matchIdx)===idx); return `<button class="duel-tab-btn ${d?'done':''} ${idx===mi?'active':''} ${isC?'is-curr-disp':''}" onclick="select1v1Duel(${idx})">${isC?'🎯 ':''}Ronda ${ri+1} Duelo ${idx+1}${d?' ✓':''}</button>`; }).join('')}</div>`;
       if (!m) { cardBox.innerHTML = ''; return; }
-      cardBox.innerHTML = `
-        <div class="match-card">
+      const isDone = isDuelDone(m, false);
+      const stInfo = getStatusBadgeInfo(ri, mi, m, false, pendingObj);
+
+      if (m.bye) {
+        cardBox.innerHTML = `<div class="match-card">
           <div class="active-duel-head">
             <span class="active-duel-title">${escapeHtml(round.name)} — Duelo ${mi+1}</span>
-            <span class="active-duel-state ${m.winner!==null?'ads-done':'ads-pend'}">${m.winner!==null?'✓ REALIZADO':'PENDIENTE'}</span>
+            <div class="active-duel-right">
+              <button class="btn-add-opp" onclick="enableByeOpponent(${ri},${mi})">➕ Agregar contrincante</button>
+              <span class="active-duel-state ads-done">✓ PASE DIRECTO</span>
+            </div>
           </div>
-          <div class="slot-row ${m.winner===0?'done-win':m.winner===1?'done-lose':''}">
-            <select onchange="setBracket1v1Slot(${ri},${mi},'p1',this.value)">${buildRosterOptionsHTML(state.participants, m.p1)}</select>
-            <button class="btn-ok" onclick="pickBracketWinner(${ri},${mi},0)">✓</button>
-            <button class="btn-cancel" onclick="cancelBracketWinner(${ri},${mi})">✕</button>
-          </div>
-          <div class="slot-row ${m.winner===1?'done-win':m.winner===0?'done-lose':''}">
-            <select onchange="setBracket1v1Slot(${ri},${mi},'p2',this.value)">${buildRosterOptionsHTML(state.participants, m.p2)}</select>
-            <button class="btn-ok" onclick="pickBracketWinner(${ri},${mi},1)">✓</button>
-            <button class="btn-cancel" onclick="cancelBracketWinner(${ri},${mi})">✕</button>
-          </div>
+          <div class="slot-row"><button class="picker-slot-btn done-win" onclick="pickBracket1v1Dancer(${ri},${mi},'p1')">${m.p1?escapeHtml(m.p1):'Elegir bailarín...'}</button></div>
           <div class="grid2" style="margin-top:8px">
-            <button class="act btn-blue" onclick="sendMatchToVS(${ri},${mi})">⚔️ Enviar a VS</button>
-            <button class="act btn-gold" onclick="goToTab('timer')">⏱ Ir a Reloj</button>
+            <button class="act btn-dark" onclick="setScene('bracket')">🖥 Mostrar Llaves</button>
+            <button class="act btn-gold" onclick="showNextAfterDuel(${ri},${mi})">⏭ Mostrar Next</button>
           </div>
-          <button class="act btn-dark" style="margin-top:7px" onclick="setScene('bracket')">🖥 Mostrar Llaves</button>
-          ${isFinal ? `<button class="act btn-ok" style="margin-top:7px" onclick="showWinnerScreen()">🏆 Ver Winner</button>` : ''}
         </div>`;
+        return;
+      }
+
+      cardBox.innerHTML = `<div class="match-card">
+        <div class="active-duel-head">
+          <span class="active-duel-title">${escapeHtml(round.name)} — Duelo ${mi+1}</span>
+          <div class="active-duel-right">
+            <span class="active-duel-state ${stInfo.cls}">${stInfo.text}</span>
+          </div>
+        </div>
+        <div class="slot-row"><button class="picker-slot-btn ${!m.p1?'empty':''} ${m.winner===0?'done-win':m.winner===1?'done-lose':''}" onclick="pickBracket1v1Dancer(${ri},${mi},'p1')">${m.p1?escapeHtml(m.p1):'Tocar para elegir bailarín...'}</button><button class="btn-ok" onclick="pickBracketWinner(${ri},${mi},0)">🏆</button><button class="btn-cancel" onclick="cancelBracketWinner(${ri},${mi})">✕</button></div>
+        <div class="slot-row"><button class="picker-slot-btn ${!m.p2?'empty':''} ${m.winner===1?'done-win':m.winner===0?'done-lose':''}" onclick="pickBracket1v1Dancer(${ri},${mi},'p2')">${m.p2?escapeHtml(m.p2):'Tocar para elegir bailarín...'}</button><button class="btn-ok" onclick="pickBracketWinner(${ri},${mi},1)">🏆</button><button class="btn-cancel" onclick="cancelBracketWinner(${ri},${mi})">✕</button></div>
+        <div class="grid2" style="margin-top:8px"><button class="act btn-blue" onclick="sendMatchToVS(${ri},${mi})">⚔️ Enviar a VS</button><button class="act btn-gold" onclick="goDuelToTimer(${ri},${mi})">⏱ Ir a Reloj</button></div>
+        <div class="grid2" style="margin-top:8px">
+          <button class="act btn-dark" onclick="setScene('bracket')">🖥 Mostrar Llaves</button>
+          <button class="act btn-gold" ${isDone ? '' : 'disabled'} onclick="showNextAfterDuel(${ri},${mi})">⏭ Mostrar Next</button>
+        </div>
+        ${isFinal ? `<button class="act btn-ok" style="margin-top:8px" onclick="showWinnerScreen()">🏆 Ver Winner</button>` : ''}
+      </div>`;
     }
 
     function renderBracketParejasUI() {
-      const pRounds = state.salsa.rounds || [];
-      const selBox = document.getElementById('parejas-selectors');
-      const duelBox = document.getElementById('parejas-active-duel');
-      const nextBox = document.getElementById('parejas-next-round-box');
+      const pRounds = state.salsa.rounds || [], selBox = document.getElementById('parejas-selectors'), duelBox = document.getElementById('parejas-active-duel'), nextBox = document.getElementById('parejas-next-round-box');
+      const currBtn = document.getElementById('btn-set-curr-parejas');
       if (!pRounds.length) {
-        selBox.innerHTML = ''; duelBox.innerHTML = '<div class="hint">Cargá Líderes y Followers y tocá Sortear Ronda 1.</div>'; nextBox.innerHTML = ''; return;
+        if (currBtn) { currBtn.disabled = true; currBtn.className = 'act btn-blue'; currBtn.textContent = '🎯 Elegir actual'; }
+        selBox.innerHTML = ''; duelBox.innerHTML = '<div class="hint" style="margin-top:10px">Cargá los Líderes y Followers y tocá <b>Sortear Ronda 1</b>.</div>'; nextBox.innerHTML = ''; return;
       }
-      if (selParejasRound === null || selParejasRound >= pRounds.length) selParejasRound = pRounds.length - 1;
+      const pendingObj = getFirstPendingDuel(true);
+      if (selParejasRound === null || selParejasRound >= pRounds.length) selParejasRound = pendingObj ? pendingObj.ri : pRounds.length - 1;
       const ri = Math.max(0, selParejasRound), round = pRounds[ri], matches = round.matches || [];
       if (selParejasDuel >= matches.length) selParejasDuel = 0;
       const mi = Math.max(0, selParejasDuel), m = matches[mi];
+      const curRef = state.currentMatchRef || {};
+      const isCurRefHere = curRef.mode === 'salsa' && Number(curRef.roundIdx) === ri && Number(curRef.matchIdx) === mi;
+      if (currBtn) {
+        currBtn.disabled = !m;
+        currBtn.className = 'act ' + (isCurRefHere ? 'btn-ok' : 'btn-blue');
+        currBtn.textContent = isCurRefHere ? '✅ Duelo actual' : '🎯 Elegir actual';
+      }
 
-      selBox.innerHTML = `
-        <div class="round-tabs-row">
-          ${pRounds.map((r, i) => `<button class="round-tab-btn ${i===ri?'active':''}" onclick="selectParejasRound(${i})">${escapeHtml(r.name)}</button>`).join('')}
-          ${ri===pRounds.length-1 ? `<button class="icon-btn btn-dark" style="margin-left:auto;font-size:.6rem;" onclick="undoLastParejasRound()">↩ Borrar ronda</button>` : ''}
-        </div>
-        <div class="duel-tabs-row">
-          ${matches.map((dm, i) => {
-            const done = dm.bye || (dm.winnerLeader!==null && dm.winnerFollower!==null);
-            return `<button class="duel-tab-btn ${done?'done':''} ${i===mi?'active':''}" onclick="selectParejasDuel(${i})">R${ri+1} D${i+1}${done?' ✓':''}</button>`;
-          }).join('')}
-        </div>`;
+      selBox.innerHTML = `<div class="round-tabs-row">${pRounds.map((r,idx)=>`<button class="round-tab-btn ${idx===ri?'active':''}" onclick="selectParejasRound(${idx})">${escapeHtml(r.name)}</button>`).join('')}${ri===pRounds.length-1?`<button class="icon-btn btn-dark" style="margin-left:auto;font-size:.62rem;padding:5px 8px!important;" onclick="undoLastParejasRound()">↩ Borrar ronda</button>`:''}</div>
+        <div class="duel-tabs-row">${matches.map((dm,idx)=>{ const d=isDuelDone(dm,true); const isC=(curRef.mode==='salsa'&&Number(curRef.roundIdx)===ri&&Number(curRef.matchIdx)===idx); return `<button class="duel-tab-btn ${d?'done':''} ${idx===mi?'active':''} ${isC?'is-curr-disp':''}" onclick="selectParejasDuel(${idx})">${isC?'🎯 ':''}Ronda ${ri+1} Duelo ${idx+1}${d?' ✓':''}</button>`; }).join('')}</div>`;
 
       if (!m) duelBox.innerHTML = '';
       else if (m.bye) {
-        duelBox.innerHTML = `<div class="match-card"><div class="active-duel-head"><span class="active-duel-title">${escapeHtml(round.name)} — BYE</span></div><div class="slot-row done-win"><select onchange="setBracketParejasSlot(${ri},${mi},'coupleA','leader',this.value)">${buildRosterOptionsHTML(state.salsa.leaders, m.coupleA.leader)}</select></div><div class="slot-row done-win"><select onchange="setBracketParejasSlot(${ri},${mi},'coupleA','follower',this.value)">${buildRosterOptionsHTML(state.salsa.followers, m.coupleA.follower)}</select></div></div>`;
-      } else {
-        const wl = m.winnerLeader, wf = m.winnerFollower, aL = m.coupleA?.leader||'', aF = m.coupleA?.follower||'', bL = m.coupleB?.leader||'', bF = m.coupleB?.follower||'';
-        duelBox.innerHTML = `
-          <div class="match-card">
-            <div class="active-duel-head"><span class="active-duel-title">${escapeHtml(round.name)} — Duelo ${mi+1}</span><span class="active-duel-state ${(wl!==null&&wf!==null)?'ads-done':'ads-pend'}">${(wl!==null&&wf!==null)?'✓ REALIZADO':'EN CURSO'}</span></div>
-            <div class="pareja-couple-box"><div class="pareja-couple-lbl" style="color:var(--blue)">PAREJA A</div><div class="slot-row"><select onchange="setBracketParejasSlot(${ri},${mi},'coupleA','leader',this.value)">${buildRosterOptionsHTML(state.salsa.leaders, aL, 'Líder A')}</select><select onchange="setBracketParejasSlot(${ri},${mi},'coupleA','follower',this.value)">${buildRosterOptionsHTML(state.salsa.followers, aF, 'Follower A')}</select></div></div>
-            <div class="pareja-couple-box B"><div class="pareja-couple-lbl" style="color:var(--red)">PAREJA B</div><div class="slot-row"><select onchange="setBracketParejasSlot(${ri},${mi},'coupleB','leader',this.value)">${buildRosterOptionsHTML(state.salsa.leaders, bL, 'Líder B')}</select><select onchange="setBracketParejasSlot(${ri},${mi},'coupleB','follower',this.value)">${buildRosterOptionsHTML(state.salsa.followers, bF, 'Follower B')}</select></div></div>
-            <div class="grid2" style="margin-top:8px"><button class="act btn-blue" onclick="sendParejasMatchToVS(${ri},${mi})">⚔️ Enviar a VS</button><button class="act btn-gold" onclick="goToTab('timer')">⏱ Ir a Reloj</button></div>
-            <div class="pareja-pick-block">
-              <div class="pareja-pick-title">1) Líder ganador</div>
-              <div class="pick-row"><button class="pick-btn ${wl==='A'?'win':wl==='B'?'lose':''}" onclick="pickParejasWinner(${ri},${mi},'leader','A')">✓ ${escapeHtml(aL||'Líder A')}</button><button class="pick-btn ${wl==='B'?'win':wl==='A'?'lose':''}" onclick="pickParejasWinner(${ri},${mi},'leader','B')">✓ ${escapeHtml(bL||'Líder B')}</button><button class="pick-clear" onclick="pickParejasWinner(${ri},${mi},'leader',null)">✕</button></div>
-              <div class="pareja-pick-title">2) Follower ganadora</div>
-              <div class="pick-row"><button class="pick-btn ${wf==='A'?'win':wf==='B'?'lose':''}" onclick="pickParejasWinner(${ri},${mi},'follower','A')">✓ ${escapeHtml(aF||'Follower A')}</button><button class="pick-btn ${wf==='B'?'win':wf==='A'?'lose':''}" onclick="pickParejasWinner(${ri},${mi},'follower','B')">✓ ${escapeHtml(bF||'Follower B')}</button><button class="pick-clear" onclick="pickParejasWinner(${ri},${mi},'follower',null)">✕</button></div>
+        duelBox.innerHTML = `<div class="match-card">
+          <div class="active-duel-head">
+            <span class="active-duel-title">${escapeHtml(round.name)} — Duelo ${mi+1}</span>
+            <div class="active-duel-right">
+              <button class="btn-add-opp" onclick="enableByeOpponent(${ri},${mi})">➕ Agregar contrincante</button>
+              <span class="active-duel-state ads-done">✓ PASE DIRECTO</span>
             </div>
-          </div>`;
+          </div>
+          <div class="pareja-couple-box"><div class="pareja-couple-lbl" style="color:var(--gold)">PASA DIRECTO A LA SIGUIENTE RONDA</div>
+          <div class="slot-row"><span class="role-badge-mini rb-l">L</span><button class="picker-slot-btn done-win" onclick="pickBracketParejasDancer(${ri},${mi},'coupleA','leader')">${escapeHtml(m.coupleA.leader||'Elegir Líder')}</button></div>
+          <div class="slot-row"><span class="role-badge-mini rb-f">F</span><button class="picker-slot-btn done-win" onclick="pickBracketParejasDancer(${ri},${mi},'coupleA','follower')">${escapeHtml(m.coupleA.follower||'Elegir Follower')}</button></div></div>
+          <div class="grid2" style="margin-top:8px">
+            <button class="act btn-dark" onclick="setScene('bracket')">🖥 Mostrar Llaves</button>
+            <button class="act btn-gold" onclick="showNextAfterDuel(${ri},${mi})">⏭ Mostrar Next</button>
+          </div>
+        </div>`;
+      } else {
+        const wl = m.winnerLeader, wf = m.winnerFollower, isDone = isDuelDone(m, true);
+        const stInfo = getStatusBadgeInfo(ri, mi, m, true, pendingObj);
+        const aL = m.coupleA?.leader||'', aF = m.coupleA?.follower||'', bL = m.coupleB?.leader||'', bF = m.coupleB?.follower||'';
+        duelBox.innerHTML = `<div class="match-card">
+          <div class="active-duel-head">
+            <span class="active-duel-title">${escapeHtml(round.name)} — Duelo ${mi+1}</span>
+            <div class="active-duel-right">
+              <span class="active-duel-state ${stInfo.cls}">${stInfo.text}</span>
+            </div>
+          </div>
+          <div class="pareja-couple-box"><div class="pareja-couple-lbl" style="color:var(--blue)">PAREJA A (tocar nombre • 🏆 ganador)</div>
+            <div class="slot-row"><span class="role-badge-mini rb-l">L</span><button class="picker-slot-btn ${!aL?'empty':''} ${wl==='A'?'done-win':wl==='B'?'done-lose':''}" onclick="pickBracketParejasDancer(${ri},${mi},'coupleA','leader')">${aL?escapeHtml(aL):'Elegir Líder A'}</button><button class="btn-ok" onclick="pickParejasWinner(${ri},${mi},'leader','A')">🏆</button><button class="btn-cancel" onclick="pickParejasWinner(${ri},${mi},'leader',null)">✕</button></div>
+            <div class="slot-row"><span class="role-badge-mini rb-f">F</span><button class="picker-slot-btn ${!aF?'empty':''} ${wf==='A'?'done-win':wf==='B'?'done-lose':''}" onclick="pickBracketParejasDancer(${ri},${mi},'coupleA','follower')">${aF?escapeHtml(aF):'Elegir Follower A'}</button><button class="btn-ok" onclick="pickParejasWinner(${ri},${mi},'follower','A')">🏆</button><button class="btn-cancel" onclick="pickParejasWinner(${ri},${mi},'follower',null)">✕</button></div>
+          </div>
+          <div class="pareja-couple-box B"><div class="pareja-couple-lbl" style="color:var(--red)">PAREJA B (tocar nombre • 🏆 ganador)</div>
+            <div class="slot-row"><span class="role-badge-mini rb-l">L</span><button class="picker-slot-btn ${!bL?'empty':''} ${wl==='B'?'done-win':wl==='A'?'done-lose':''}" onclick="pickBracketParejasDancer(${ri},${mi},'coupleB','leader')">${bL?escapeHtml(bL):'Elegir Líder B'}</button><button class="btn-ok" onclick="pickParejasWinner(${ri},${mi},'leader','B')">🏆</button><button class="btn-cancel" onclick="pickParejasWinner(${ri},${mi},'leader',null)">✕</button></div>
+            <div class="slot-row"><span class="role-badge-mini rb-f">F</span><button class="picker-slot-btn ${!bF?'empty':''} ${wf==='B'?'done-win':wf==='A'?'done-lose':''}" onclick="pickBracketParejasDancer(${ri},${mi},'coupleB','follower')">${bF?escapeHtml(bF):'Elegir Follower B'}</button><button class="btn-ok" onclick="pickParejasWinner(${ri},${mi},'follower','B')">🏆</button><button class="btn-cancel" onclick="pickParejasWinner(${ri},${mi},'follower',null)">✕</button></div>
+          </div>
+          <div class="grid2" style="margin-top:9px"><button class="act btn-blue" onclick="sendParejasMatchToVS(${ri},${mi})">⚔️ Enviar a VS</button><button class="act btn-gold" onclick="goDuelToTimer(${ri},${mi})">⏱ Ir a Reloj</button></div>
+          <div class="grid2" style="margin-top:8px">
+            <button class="act btn-dark" onclick="setScene('bracket')">🖥 Mostrar Llaves</button>
+            <button class="act btn-gold" ${isDone ? '' : 'disabled'} onclick="showNextAfterDuel(${ri},${mi})">⏭ Mostrar Next</button>
+          </div>
+        </div>`;
       }
-
-      const lastRound = pRounds[pRounds.length - 1];
-      const { advLeaders, advFollowers, pending } = getParejasRoundAdvancers(lastRound);
+      const lastRound = pRounds[pRounds.length - 1], { advLeaders, advFollowers, pending } = getParejasRoundAdvancers(lastRound);
       let actionHtml = '';
-      if (pending > 0) actionHtml = `<div class="status-pill st-warn">Faltan <b>${pending}</b> ganadores en ${escapeHtml(lastRound.name)}.</div>`;
-      else if (advLeaders.length === 1 && advFollowers.length === 1) {
-        actionHtml = `<div class="status-pill st-ok">🏆 Campeones: <b>${escapeHtml(advLeaders[0])}</b> & <b>${escapeHtml(advFollowers[0])}</b></div>
-          <button class="act btn-gold" style="margin-top:8px" data-leader="${escapeHtml(advLeaders[0])}" data-follower="${escapeHtml(advFollowers[0])}" onclick="crownFromFinalParejas(this)">🏆 Ver Campeones (Winner)</button>`;
-      } else if (advLeaders.length >= 2 && advLeaders.length === advFollowers.length) {
-        actionHtml = `<button class="act btn-pink" style="margin-top:8px" onclick="runParejasRaffle(false)">🎲 Re-sortear Ronda ${pRounds.length+1} (${advLeaders.length} parejas)</button>`;
-      }
-      nextBox.innerHTML = `<div class="adv-box"><div class="card-title-sm" style="color:var(--gold)">Clasificados</div><div class="adv-chips">${advLeaders.map(n=>`<span class="chip-l">L: ${escapeHtml(n)}</span>`).join('')}${advFollowers.map(n=>`<span class="chip-f">F: ${escapeHtml(n)}</span>`).join('')}</div>${actionHtml}</div>`;
+      if (pending > 0) actionHtml = `<div class="status-pill st-warn">Faltan elegir <b>${pending}</b> ganador(es) individual(es) en ${escapeHtml(lastRound.name)} para habilitar el siguiente sorteo.</div>`;
+      else if (advLeaders.length === 1 && advFollowers.length === 1) actionHtml = `<div class="status-pill st-ok">🏆 ¡GRAN FINAL DEFINIDA! Campeones: <b>${escapeHtml(advLeaders[0])}</b> & <b>${escapeHtml(advFollowers[0])}</b></div><button class="act btn-gold" style="margin-top:8px" onclick="state.salsa.winner={leader:'${advLeaders[0].replace(/'/g,"\\'")}',follower:'${advFollowers[0].replace(/'/g,"\\'")}'};showWinnerScreen();">🏆 Ver Campeones en Pantalla (Winner)</button>`;
+      else if (advLeaders.length >= 2 && advLeaders.length === advFollowers.length) {
+        const nextNum = pRounds.length + 1, isNextFinal = advLeaders.length === 2;
+        actionHtml = `<button class="act btn-pink" style="margin-top:8px" onclick="runParejasRaffle(false)">🎲 ${isNextFinal ? `Sortear Gran Final (${advLeaders.length} parejas)` : `Re-sortear Ronda ${nextNum} (${advLeaders.length} parejas nuevas)`}</button>`;
+      } else actionHtml = `<div class="status-pill st-warn">Clasificados desbalanceados (${advLeaders.length} Líderes / ${advFollowers.length} Followers).</div>`;
+
+      nextBox.innerHTML = `<div class="adv-box"><div class="card-title-sm" style="margin-bottom:4px;color:var(--gold)">Clasificados de ${escapeHtml(lastRound.name)}</div>
+        <div class="adv-chips">${advLeaders.map(n=>`<span class="chip-l">L: ${escapeHtml(n)}</span>`).join('')}${advFollowers.map(n=>`<span class="chip-f">F: ${escapeHtml(n)}</span>`).join('')}${!advLeaders.length&&!advFollowers.length?'<span style="font-size:.7rem;color:#64748b">Aún sin ganadores seleccionados</span>':''}</div>${actionHtml}</div>`;
     }
 
     function renderRepechajeUI() {
-      const rep = state.repechaje || makeDefaultRepechaje();
-      document.getElementById('rep-count').value = String(rep.count || 3);
-      const pool = getAllTournamentDancers();
-      const slotsBox = document.getElementById('rep-slots-list');
-      slotsBox.innerHTML = Array.from({ length: rep.count }).map((_, i) => `
-        <div class="slot-row">
-          <span style="font-size:.7rem;font-weight:900;color:var(--gold);width:20px;">${i+1}.</span>
-          <select onchange="setRepechajeDancer(${i}, this.value)">${buildRosterOptionsHTML(pool, rep.dancers[i] || '', '— Elegir bailarín —')}</select>
-        </div>`).join('');
-      if (document.activeElement?.id !== 'rep-dur') document.getElementById('rep-dur').value = rep.timer?.duration || 45;
-      if (document.activeElement?.id !== 'rep-turns') document.getElementById('rep-turns').value = rep.timer?.totalTurns || 4;
+      const cnt = Math.max(2, state.repechaje?.count || 3);
+      document.getElementById('rep-count-val').textContent = cnt;
+      const dancers = Array.isArray(state.repechaje?.dancers) ? state.repechaje.dancers : [];
+      let html = '';
+      for (let i = 0; i < cnt; i++) {
+        const name = dancers[i] || '';
+        html += `<div class="slot-row"><span class="role-badge-mini rb-l" style="min-width:26px;text-align:center;">#${i+1}</span>
+          <button class="picker-slot-btn ${!name?'empty':''}" onclick="pickRepechajeDancer(${i})">${name?escapeHtml(name):'Tocar para elegir bailarín...'}</button>
+          ${name ? `<button class="btn-cancel" onclick="state.repechaje.dancers[${i}]='';sync();">✕</button>` : ''}</div>`;
+      }
+      document.getElementById('rep-slots-list').innerHTML = html;
     }
 
     function renderControl() {
-      const isP = state.mode === 'salsa';
-      const topPill = document.getElementById('top-mode-pill');
-      topPill.textContent = isP ? 'PAREJAS' : '1 VS 1';
-      topPill.className = 'mode-pill-top ' + (isP ? 'mparejas' : 'm1v1');
-
+      const isParejas = state.mode === 'salsa', ctx = state.arenaContext || 'duel';
       document.querySelectorAll('.scene-bar button').forEach(b => b.classList.toggle('active', b.dataset.sc === state.scene));
-      document.getElementById('cur-t-label').textContent = state.tournamentName || `Torneo ${activeTournamentId}`;
-      document.getElementById('clipboard-indicator').innerHTML = copiedName ? `<div class="clip-pill">📄 Copiado: ${escapeHtml(copiedName)}</div>` : '';
+      const tTitle = state.tournamentName || `Torneo ${activeTournamentId}`;
+      document.getElementById('active-t-header').innerHTML = `TORNEO ACTIVO: <b>${escapeHtml(tTitle)}</b>`;
+      document.getElementById('cur-t-label').textContent = tTitle;
 
-      document.getElementById('crown-1v1-card').style.display = isP ? 'none' : 'block';
-      document.getElementById('crown-parejas-card').style.display = isP ? 'block' : 'none';
-      document.getElementById('people-1v1-wrap').style.display = isP ? 'none' : 'block';
-      document.getElementById('people-parejas-wrap').style.display = isP ? 'flex' : 'none';
-      document.getElementById('bracket-1v1-wrap').style.display = isP ? 'none' : 'flex';
-      document.getElementById('bracket-parejas-wrap').style.display = isP ? 'flex' : 'none';
-      document.getElementById('parejas-turn-strip').style.display = isP ? 'block' : 'none';
+      document.getElementById('crown-1v1-card').style.display = isParejas ? 'none' : 'block';
+      document.getElementById('crown-parejas-card').style.display = isParejas ? 'block' : 'none';
+      document.getElementById('people-1v1-wrap').style.display = isParejas ? 'none' : 'block';
+      document.getElementById('people-parejas-wrap').style.display = isParejas ? 'flex' : 'none';
+      document.getElementById('bracket-1v1-wrap').style.display = isParejas ? 'none' : 'flex';
+      document.getElementById('bracket-parejas-wrap').style.display = isParejas ? 'flex' : 'none';
 
-      document.getElementById('btn-start-left').classList.toggle('btn-start-active', state.starter !== 'right');
-      document.getElementById('btn-start-right').classList.toggle('btn-start-active', state.starter === 'right');
+      document.getElementById('cfg-mode-1v1').className = 'btn-seg ' + (!isParejas ? 'active-blue' : '');
+      document.getElementById('cfg-mode-salsa').className = 'btn-seg ' + (isParejas ? 'active-red' : '');
+      document.getElementById('cfg-cross-rule-wrap').style.display = isParejas ? 'block' : 'none';
+      document.getElementById('cfg-rule-l1f2').className = 'btn-seg ' + (state.salsa.crossRule !== 'L2F1' ? 'active-gold' : '');
+      document.getElementById('cfg-rule-l2f1').className = 'btn-seg ' + (state.salsa.crossRule === 'L2F1' ? 'active-gold' : '');
+
+      document.getElementById('ctx-btn-duel').className = 'btn-seg ' + (ctx === 'duel' ? 'active-blue' : '');
+      document.getElementById('ctx-btn-rep').className = 'btn-seg ' + (ctx === 'repechaje' ? 'active-red' : '');
+      document.getElementById('ctx-btn-gen').className = 'btn-seg ' + (ctx === 'generic' ? 'active-gold' : '');
 
       const activeTimer = getActiveTimerRef();
-      if (document.activeElement?.id !== 't-dur') document.getElementById('t-dur').value = activeTimer.duration || (isP ? 40 : 60);
+      if (document.activeElement?.id !== 't-dur') document.getElementById('t-dur').value = activeTimer.duration || getDefaultDurationForContext();
       if (document.activeElement?.id !== 't-turns') document.getElementById('t-turns').value = activeTimer.totalTurns || 4;
 
-      if (!isP) {
-        const p1 = state.participants[state.p1Index] || { name: '—' }, p2 = state.participants[state.p2Index] || { name: '—' };
-        document.getElementById('mini-p1').textContent = state.swapped ? p2.name : p1.name;
-        document.getElementById('mini-p2').textContent = state.swapped ? p1.name : p2.name;
-        document.getElementById('mini-p1-sub').textContent = ''; document.getElementById('mini-p2-sub').textContent = '';
-        document.getElementById('crown-name').innerHTML = buildRosterOptionsHTML(state.participants, state.winner?.name, '— Elegir ganador —');
+      const swapBtn = document.getElementById('btn-swap-sides'), startLBtn = document.getElementById('btn-start-left'), startRBtn = document.getElementById('btn-start-right'), swapHint = document.getElementById('swap-disabled-hint');
+      const timerL1F2Btn = document.getElementById('btn-timer-rule-l1f2'), timerL2F1Btn = document.getElementById('btn-timer-rule-l2f1');
+      if (ctx === 'repechaje') {
+        document.getElementById('timer-card-title').textContent = 'Reloj de Repechaje (Battle Grupal)';
+        const repList = (state.repechaje.dancers || []).filter(Boolean);
+        document.getElementById('mini-p1').textContent = `${repList.length} Bailarines`; document.getElementById('mini-p1-sub').textContent = repList.slice(0,3).join(', ');
+        document.getElementById('mini-p2').textContent = 'TODOS A LA VEZ'; document.getElementById('mini-p2-sub').textContent = repList.slice(3,6).join(', ');
+        swapBtn.disabled = true; startLBtn.disabled = true; startRBtn.disabled = true; startLBtn.className = 'btn-seg'; startRBtn.className = 'btn-seg';
+        timerL1F2Btn.disabled = true; timerL2F1Btn.disabled = true; timerL1F2Btn.className = 'btn-seg'; timerL2F1Btn.className = 'btn-seg';
+        swapHint.textContent = 'En Repechaje (bailan todos a la vez) y Reloj Genérico estas opciones están deshabilitadas.';
+        swapHint.style.display = 'block';
+      } else if (ctx === 'generic') {
+        document.getElementById('timer-card-title').textContent = 'Reloj Genérico (Sólo Tiempo y Turno)';
+        document.getElementById('mini-p1').textContent = 'SIN'; document.getElementById('mini-p1-sub').textContent = 'BAILARINES';
+        document.getElementById('mini-p2').textContent = 'RELOJ'; document.getElementById('mini-p2-sub').textContent = 'GENÉRICO';
+        swapBtn.disabled = true; startLBtn.disabled = true; startRBtn.disabled = true; startLBtn.className = 'btn-seg'; startRBtn.className = 'btn-seg';
+        timerL1F2Btn.disabled = true; timerL2F1Btn.disabled = true; timerL1F2Btn.className = 'btn-seg'; timerL2F1Btn.className = 'btn-seg';
+        swapHint.textContent = 'En Repechaje (bailan todos a la vez) y Reloj Genérico estas opciones están deshabilitadas.';
+        swapHint.style.display = 'block';
+      } else if (!isParejas) {
+        document.getElementById('timer-card-title').textContent = 'Reloj Automático por Turnos (1 vs 1)';
+        const p1 = state.participants[state.p1Index] || { name:'—' }, p2 = state.participants[state.p2Index] || { name:'—' };
+        document.getElementById('mini-p1').textContent = p1.name; document.getElementById('mini-p1-sub').textContent = 'Esquina Azul';
+        document.getElementById('mini-p2').textContent = p2.name; document.getElementById('mini-p2-sub').textContent = 'Esquina Roja';
+        swapBtn.disabled = false; startLBtn.disabled = false; startRBtn.disabled = false;
+        const fs = state.timer.firstSide === 'right' ? 'right' : 'left';
+        startLBtn.className = 'btn-seg ' + (fs === 'left' ? 'active-blue' : ''); startRBtn.className = 'btn-seg ' + (fs === 'right' ? 'active-red' : '');
+        startLBtn.textContent = '🔵 Empieza Azul'; startRBtn.textContent = '🔴 Empieza Roja';
+        timerL1F2Btn.disabled = true; timerL2F1Btn.disabled = true; timerL1F2Btn.className = 'btn-seg'; timerL2F1Btn.className = 'btn-seg';
+        swapHint.textContent = 'Las opciones de Turno 3 Parejas solo aplican en modo Parejas.';
+        swapHint.style.display = 'block';
       } else {
+        document.getElementById('timer-card-title').textContent = 'Reloj 4 Turnos Parejas';
         const am = state.salsa.activeMatch || {};
-        const A = state.swapped ? am.coupleB : am.coupleA, B = state.swapped ? am.coupleA : am.coupleB;
-        document.getElementById('mini-p1').textContent = `L: ${A?.leader || '—'}`;
-        document.getElementById('mini-p1-sub').textContent = `F: ${A?.follower || '—'}`;
-        document.getElementById('mini-p2').textContent = `L: ${B?.leader || '—'}`;
-        document.getElementById('mini-p2-sub').textContent = `F: ${B?.follower || '—'}`;
-        document.getElementById('crown-parejas-leader').innerHTML = buildRosterOptionsHTML(state.salsa.leaders, state.salsa.winner?.leader, '— Elegir Líder —');
-        document.getElementById('crown-parejas-follower').innerHTML = buildRosterOptionsHTML(state.salsa.followers, state.salsa.winner?.follower, '— Elegir Follower —');
+        document.getElementById('mini-p1').textContent = `L: ${am.coupleA?.leader||'—'}`; document.getElementById('mini-p1-sub').textContent = `F: ${am.coupleA?.follower||'—'}`;
+        document.getElementById('mini-p2').textContent = `L: ${am.coupleB?.leader||'—'}`; document.getElementById('mini-p2-sub').textContent = `F: ${am.coupleB?.follower||'—'}`;
+        swapBtn.disabled = false; startLBtn.disabled = false; startRBtn.disabled = false;
+        const fs = state.salsa.timer?.firstSide === 'B' ? 'B' : 'A';
+        startLBtn.className = 'btn-seg ' + (fs === 'A' ? 'active-blue' : ''); startRBtn.className = 'btn-seg ' + (fs === 'B' ? 'active-red' : '');
+        startLBtn.textContent = '🔵 Empieza Pareja A'; startRBtn.textContent = '🔴 Empieza Pareja B';
+        timerL1F2Btn.disabled = false; timerL2F1Btn.disabled = false;
+        timerL1F2Btn.className = 'btn-seg ' + (state.salsa.crossRule !== 'L2F1' ? 'active-gold' : '');
+        timerL2F1Btn.className = 'btn-seg ' + (state.salsa.crossRule === 'L2F1' ? 'active-gold' : '');
+        swapHint.style.display = 'none';
       }
       updateTimerReadouts();
 
-      renderPersonList('participants', 'p-list');
-      renderPersonList('judges', 'j-list');
-      renderParejasRosterList('leaders', 'sl-list');
-      renderParejasRosterList('followers', 'sf-list');
+      renderPersonList('participants', 'p-list'); renderPersonList('judges', 'j-list');
+      renderParejasRosterList('leaders', 'sl-list'); renderParejasRosterList('followers', 'sf-list');
       document.getElementById('parejas-l-count').textContent = state.salsa.leaders.length;
       document.getElementById('parejas-f-count').textContent = state.salsa.followers.length;
 
       const lLen = state.salsa.leaders.length, fLen = state.salsa.followers.length;
       document.getElementById('parejas-roster-status').innerHTML = (lLen >= 2 && lLen === fLen)
-        ? `<div class="status-pill st-ok">✅ ${lLen} Líderes y ${fLen} Followers listos.</div>`
-        : `<div class="status-pill st-warn">⚠️ Hay ${lLen} Líderes y ${fLen} Followers.</div>`;
+        ? `<div class="status-pill st-ok">✅ ${lLen} Líderes y ${fLen} Followers — Listos para sortear ${lLen} parejas.</div>`
+        : `<div class="status-pill st-warn">⚠️ Hay ${lLen} Líderes y ${fLen} Followers. Necesitás la misma cantidad (mínimo 2 de cada uno).</div>`;
 
       if (document.activeElement?.id !== 'cfg-t-name') document.getElementById('cfg-t-name').value = state.tournamentName || '';
       if (document.activeElement?.id !== 'cfg-t-date') document.getElementById('cfg-t-date').value = state.tournamentDate || '';
       renderTournamentList();
 
       if (document.activeElement?.id !== 'cfg-winner-title') document.getElementById('cfg-winner-title').value = state.winnerTitle || '';
-      document.getElementById('cfg-bd-op').value = state.backdropOpacity ?? 0.92;
-      document.getElementById('bd-op-val').textContent = Math.round((state.backdropOpacity ?? 0.92) * 100) + '%';
+      const bdOp = state.backdropOpacity ?? 0.92;
+      document.getElementById('cfg-bd-op').value = bdOp; document.getElementById('bd-op-val').textContent = Math.round(bdOp * 100) + '%';
       if (document.activeElement?.id !== 'cfg-fb') document.getElementById('cfg-fb').value = localStorage.getItem('db_fb_url') || DEFAULT_FIREBASE_URL;
       if (document.activeElement?.id !== 'cfg-sala') document.getElementById('cfg-sala').value = getSala();
 
-      renderBracket1v1UI();
-      renderBracketParejasUI();
-      renderRepechajeUI();
+      renderCrownButtons();
+      renderBracket1v1UI(); renderBracketParejasUI(); renderRepechajeUI();
     }
 
     syncServerClock();
     setInterval(syncServerClock, 45000);
     setInterval(updateTimerReadouts, 200);
-    setInterval(() => pullFromFirebase(false), 2500);
+    setInterval(() => { pullFromFirebase(false); pullTournamentsIndexFromFirebase(); }, 3500);
     renderControl();
-    pullTournamentsIndexFromFirebase();
-    pullFromFirebase(true).then(() => { if (!lastRemoteTs) sync(); });
+    pullTournamentsIndexFromFirebase().then(() => { pullFromFirebase(true).then(() => { if (!lastRemoteTs) sync(); }); });
   </script>
 </body>
 </html>
